@@ -9,6 +9,8 @@
    **Checked reference** (moved from Skylink, C9 follow-up): Skylink's frozen 2-day reference missed 5 of 23 dev runs, each time
    because sensor faults fell inside it. Here the reference is built only from runs that pass checks (level sensor sane, no fault
    flags, demand inside its usual band), and the check itself is pre-registered.
+5. **Verdict**: the pass rule on the locked seeds, `reports/verdict-study1.md`, the answer in the README (definition of done).
+
 ## Later (outside study 1; never blocks done)
 - **Later arms**, one amendment each: pump on/off known; motor current; a small model for odd runs.
 - **The fleet (Water Plant Co)**: many plants and pump stations of the same pump models; each pump compared with its siblings, a
