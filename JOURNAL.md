@@ -12,3 +12,7 @@ the last backlog arm and design note. **Decision.** One plant first; still not s
 ## 2026-10-25: renamed to Water Plant Co
 **Why.** The owner: the company is the experiment; virtual pump sensors are its first method. **Done.** Repo, package (`wpc`) and
 texts renamed. **Decision.** Still not started.
+
+## 2026-10-25: the loop is switched on
+**Owner.** "Go": a scheduled daily pass at 09:00 on the day host; compute on the night host in daytime; the night-host checkout and
+one uv package install there are approved. **Next pass.** Write the pre-registration only, commit it, stop.
