@@ -8,3 +8,7 @@
 ## 2026-10-25: the company (story only)
 **Why.** The owner: run it as a fictional utility, "Water Plant Co", and think of a fleet. **Done.** README story and roles, fleet as
 the last backlog arm and design note. **Decision.** One plant first; still not started.
+
+## 2026-10-25: renamed to Water Plant Co
+**Why.** The owner: the company is the experiment; virtual pump sensors are its first method. **Done.** Repo, package (`wpc`) and
+texts renamed. **Decision.** Still not started.

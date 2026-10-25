@@ -1,7 +1,7 @@
-# virtual-pump-sensor
+# water-plant-co
 
-A simulated, pre-registered experiment: can tank levels alone act as virtual sensors for pump degradation at a remote water
-treatment plant? The follow-up to skylink-station; same method. Status: repo built, experiment **not started**.
+Simulated, pre-registered experiments on Water Plant Co, a fictional water utility. First study: virtual pump sensors (can tank
+levels alone detect pump degradation at a remote plant?). The follow-up to skylink-station; same method. Status: repo built, experiment **not started**.
 
 ## Rules
 - **Clean-room and generic.** Invented, simulated data only. No real plant, site, client, employer, product or person; no real

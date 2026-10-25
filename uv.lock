@@ -374,7 +374,7 @@ wheels = [
 ]
 
 [[package]]
-name = "virtual-pump-sensor"
+name = "water-plant-co"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [

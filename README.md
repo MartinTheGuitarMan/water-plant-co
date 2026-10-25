@@ -1,7 +1,9 @@
-# Virtual Pump Sensor
+# Water Plant Co
 
-**A remote water treatment plant, critical pumps that must not fail, and not a single sensor on them. Can the tanks tell us how the
-pumps are doing?**
+**A fictional water utility with remote, unattended plants, critical pumps that must not fail, and almost no sensors on them.
+How much can it learn about its own equipment from the data it already has?**
+
+The experiments here study one company. The first method is **virtual pump sensors**: can the tanks tell us how the pumps are doing?
 
 Status: **not started.** The repo exists; no criteria, code or numbers yet. The pre-registration comes first
 ([`docs/success-criteria.md`](docs/success-criteria.md)).
@@ -24,7 +26,7 @@ The company is run the way Skylink Station is (loop engineering):
 | **Head of operations, at head office** | Claude | reads every site's daily summaries, compares pumps across the fleet, writes the rules and sends them out |
 | **Night-shift operators, on site** | small local models ("minions") | label the odd pump runs the rules leave open; never decide alone |
 
-## The question
+## First study: virtual pump sensors
 
 **Can changes in tank level alone act as "virtual sensors" that detect pump degradation, early enough to act and without crying wolf?**
 
@@ -51,6 +53,6 @@ This is the follow-up to [Skylink Station](https://github.com/MartinTheGuitarMan
 - `docs/design.md`: first design notes (a draft, not pre-registered).
 - `docs/success-criteria.md`: the pre-registration, empty until written.
 - `JOURNAL.md`, `BACKLOG.md`: what was tried and found; what is next.
-- `src/vps/`, `tests/`: code, once the criteria exist.
+- `src/wpc/`, `tests/`: code, once the criteria exist.
 
 `make test` runs the tests (none yet).
