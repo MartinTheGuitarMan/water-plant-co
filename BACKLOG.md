@@ -9,8 +9,9 @@
    **Checked reference** (moved from Skylink, C9 follow-up): Skylink's frozen 2-day reference missed 5 of 23 dev runs, each time
    because sensor faults fell inside it. Here the reference is built only from runs that pass checks (level sensor sane, no fault
    flags, demand inside its usual band), and the check itself is pre-registered.
-5. **Later arms**, one amendment each: pump on/off known; motor current; a small model for odd runs.
-6. **The fleet (Water Plant Co)**: many plants and pump stations of the same pump models; each pump compared with its siblings, a
+## Later (outside study 1; never blocks done)
+- **Later arms**, one amendment each: pump on/off known; motor current; a small model for odd runs.
+- **The fleet (Water Plant Co)**: many plants and pump stations of the same pump models; each pump compared with its siblings, a
    poisoned reference shows up as the outlier, head office sees fleet-wide patterns, new rules roll out to a few sites first with a
    twin site kept on the old rules. Only after the one-plant verdict; its own amendment.
-7. **Public or not**: decide with the owner before any GitHub remote.
+- **Public or not**: decide with the owner before any GitHub remote.

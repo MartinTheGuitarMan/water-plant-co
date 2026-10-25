@@ -28,10 +28,20 @@ host) that orchestrates runs on the night host; one pass, report, stop. The rule
 6. **Report** (the final message, in Swedish, short): what the pass found, what was built, what is next, and at most one line
    `Behöver dig:` with the default you will take if there is no answer within two passes.
 
-## Stop rule
-Same as Skylink: done when the locked-seed verdict of the first study is written up, three passes in a row give `no finding`, and
-no idea in `BACKLOG.md` is still open (tested or written off with a reason). Then start the report with `STOPP NÅTT` and ask the
-owner to turn off the scheduled task.
+## Definition of done (no forever loop)
+The experiment is done at the **first** of these two:
+1. **Answered.** The first study's pre-registered pass rule has been applied on the locked seeds and written up in
+   `reports/verdict-study1.md` (yes, no or "not shown", with the numbers; a negative answer is done), the README states the answer,
+   and the next pass gives `no finding`.
+2. **Out of budget.** 21 passes or 2026-11-15, whichever comes first. Then the pass stops building, writes up what exists in the same
+   report, labelled "incomplete: budget reached", with what it would take to finish.
+
+**Scope fence.** Only ideas that could change the first study's verdict go into `BACKLOG.md` as open. Everything else (more signals,
+the fleet, other methods) goes under **Later** and never blocks done; each later study gets its own pre-registration, budget and
+owner's go.
+
+When done, start the report with `STOPP NÅTT` and ask the owner to turn off the scheduled task. Count passes in the journal
+(`Pass N of 21`).
 
 ## Ask the owner first (in the report, never by waiting mid-pass)
 Anything that needs the network; anything on the night host outside this experiment's checkout, or inside Skylink's window; installs or model downloads; anything outside this directory; runs over the
