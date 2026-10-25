@@ -34,6 +34,8 @@ Thinking aloud before the pre-registration. Nothing here is a criterion; `docs/s
 - (b) rules: per-run flow vs a frozen, checked reference per pump, with persistence.
 - (c) pump-vs-pump: the ratio of the two pumps' flows at matched lift.
 - Later, each as its own amendment: pump on/off states known; motor current; a small model for the residue (odd runs).
+- Last: the fleet. Many sites with the same pump models; sibling pumps as the reference, fleet-wide rules from head office, and a
+  canary rollout (a few sites first, twin sites on the old rules), because one bad rule sent out is a bad rule everywhere.
 
 ## Measures (draft)
 Detection delay from wear onset, smallest detectable flow loss (e.g. 5 / 10 / 20 %), false alarms per pump per month in healthy

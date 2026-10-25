@@ -4,3 +4,7 @@
 **Why.** The owner: the next experiment after Skylink Station, generic and clean-room, starting from tank levels only.
 **Done.** Scaffold, README with the plant and the question, rules (`CLAUDE.md`), first design notes. No criteria, code or numbers.
 **Decision.** Experiment not started; the pre-registration is the first step when it starts.
+
+## 2026-10-25: the company (story only)
+**Why.** The owner: run it as a fictional utility, "Water Plant Co", and think of a fleet. **Done.** README story and roles, fleet as
+the last backlog arm and design note. **Decision.** One plant first; still not started.

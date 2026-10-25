@@ -6,11 +6,23 @@ pumps are doing?**
 Status: **not started.** The repo exists; no criteria, code or numbers yet. The pre-registration comes first
 ([`docs/success-criteria.md`](docs/success-criteria.md)).
 
-## The plant
+## The company and the plant
 
-A fictional treatment plant in a remote place, run unattended. Water is pumped from a clear-water tank up to a reservoir, and
-consumers draw from the reservoir. The pumps are the plant's heart: if one fails, the reservoir drains. They carry no vibration,
-current or flow sensors. What the control system *does* log is the level in each tank.
+**Water Plant Co** is a fictional water utility. It runs treatment plants and pump stations spread over a large rural area, most of
+them unattended, many of them old. Its pumps are its heart: if one fails, a reservoir drains and a town runs dry. Putting vibration,
+current and flow sensors on hundreds of old pumps is not going to happen. What every site already logs is the level in its tanks.
+
+The experiment starts with **one plant**: water is pumped from a clear-water tank up to a reservoir, and consumers draw from the
+reservoir. Two pumps alternate. No sensors on them. Later, the **fleet**: many plants and pump stations, where every pump has dozens
+of siblings to compare against.
+
+The company is run the way Skylink Station is (loop engineering):
+
+| role | who | does |
+|---|---|---|
+| **Board / CEO-CTO** | the human owner | decides what the company wants to know, approves anything costly or public |
+| **Head of operations, at head office** | Claude | reads every site's daily summaries, compares pumps across the fleet, writes the rules and sends them out |
+| **Night-shift operators, on site** | small local models ("minions") | label the odd pump runs the rules leave open; never decide alone |
 
 ## The question
 
