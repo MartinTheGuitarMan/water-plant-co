@@ -36,6 +36,18 @@ leaves a mark in the level's slope, and the size of that mark is the pump's flow
 Start with the most basic version: **tank levels only**, no pump on/off signals, no current, no setpoints, and see how far it goes.
 Richer signals are later arms, each pre-registered on its own.
 
+## Roadmap: one plant, then the fleet
+
+1. **Study 1, one plant** (now): virtual pump sensors from tank levels alone, at a single plant with two alternating pumps.
+2. **Study 2, the fleet, with cross-plant learning through the big brain.** Many plants and pump stations. Each site keeps deciding
+   locally with its own rules; once a day head office (Claude, the "big brain") reads every site's pump-run summaries, finds what
+   one site has learned that others have not (a wear signature, a demand pattern that fooled a rule, a sensor fault), turns it into
+   rules and worked examples, and sends them out to all sites. Sibling pumps of the same model become each other's reference.
+   New rules go to a few sites first, with twin sites kept on the old rules, because one bad rule sent out is a bad rule everywhere.
+   *Escalate to learn, not to ask forever,* as Skylink found, now across sites.
+
+Each study has its own pre-registration, budget and definition of done; study 2 starts only after study 1 is answered.
+
 ## Built on Skylink Station
 
 This is the follow-up to [Skylink Station](https://github.com/MartinTheGuitarMan/skylink-station), and keeps its method and lessons:
