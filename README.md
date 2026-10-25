@@ -50,6 +50,7 @@ This is the follow-up to [Skylink Station](https://github.com/MartinTheGuitarMan
 - **Loop engineering.** The owner is CEO/CTO, Claude is lead engineer and project manager, small local models are the workers.
 
 ## Layout (so far)
+- `docs/daily-loop.md`: how the experiment runs by itself, offline, one pass a day.
 - `docs/design.md`: first design notes (a draft, not pre-registered).
 - `docs/success-criteria.md`: the pre-registration, empty until written.
 - `JOURNAL.md`, `BACKLOG.md`: what was tried and found; what is next.

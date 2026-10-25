@@ -2,6 +2,8 @@
 
 Simulated, pre-registered experiments on Water Plant Co, a fictional water utility. First study: virtual pump sensors (can tank
 levels alone detect pump degradation at a remote plant?). The follow-up to skylink-station; same method. Status: repo built, experiment **not started**.
+It runs like Skylink: one autonomous daily pass on the day host, following `docs/daily-loop.md`, **offline** (local simulation
+and analysis, local models only, no cloud, no network).
 
 ## Rules
 - **Clean-room and generic.** Invented, simulated data only. No real plant, site, client, employer, product or person; no real
