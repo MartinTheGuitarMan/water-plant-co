@@ -1,0 +1,19 @@
+# virtual-pump-sensor
+
+A simulated, pre-registered experiment: can tank levels alone act as virtual sensors for pump degradation at a remote water
+treatment plant? The follow-up to skylink-station; same method. Status: repo built, experiment **not started**.
+
+## Rules
+- **Clean-room and generic.** Invented, simulated data only. No real plant, site, client, employer, product or person; no real
+  numbers copied from anywhere. If something sounds like a real installation, leave it out.
+- **Pre-register before code.** Criteria, thresholds, hypotheses, arms, metrics and seeds go into `docs/success-criteria.md` first,
+  in their own commit. After that, changes only in its dated Amendments section, with a reason; never edit a threshold in place.
+- **Seeds.** Dev seeds for building and tuning; locked seeds for the verdict only, never read before. Log every locked run in
+  `JOURNAL.md`.
+- **Every degraded run has a healthy twin** (same seed, no wear). Every model arm has a twin without the model on the same data.
+- **Rules first.** Numbers come from scripts against the simulator's truth, never from a model's say-so. Models propose, rules decide.
+- **One change at a time**, one logical change per commit, tests green before each commit.
+- **Start level-only.** Pump on/off states, current, setpoints or flow meters are later arms, each with its own amendment.
+- **The public setup is general**: machines by role, no personal paths, names or emails, no secrets (`.env` is ignored).
+- Never push; the owner does. No GitHub remote until the owner says so.
+- `JOURNAL.md`: one entry per step (why, result, read honestly, decision). `BACKLOG.md`: ranked ideas, five at a time.
