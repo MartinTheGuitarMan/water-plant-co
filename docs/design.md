@@ -40,3 +40,14 @@ Thinking aloud before the pre-registration. Nothing here is a criterion; `docs/s
 ## Measures (draft)
 Detection delay from wear onset, smallest detectable flow loss (e.g. 5 / 10 / 20 %), false alarms per pump per month in healthy
 stretches, right-pump attribution rate, robustness to level-sensor faults.
+
+## Night fallback (requirement for the night-host plumbing)
+The day host is often off, so a pass may not run for days. The night host should not idle on those days.
+- **Default queue.** A config file in the repo lists the runs to do when no pass queued work. Dev seeds only; a locked seed in it is
+  an error. It runs on whatever code the checkout has and records the commit hash it ran, next to the results.
+- **Same limits as a pass.** Daytime window, compute budget, offline, nice, refuse while a Skylink night job runs.
+- **No cover-up.** The next pass compares the run log with its own dates, notes missed passes in `JOURNAL.md`, and carries on. It
+  does not backfill or pretend they ran.
+- **Empty for now.** What goes in the queue is decided once the simulator exists. Until then the night logs
+  "nothing queued, fallback empty".
+

@@ -29,3 +29,10 @@ parameters stay tunable on dev seeds until a freeze amendment, which also names 
 **Decision.** Stop here as the loop says. Next pass: night-host plumbing.
 
 Pass 2026-10-29: no finding (pre-registration only). Open ideas: 4
+
+## 2026-10-29: night fallback added to the plumbing requirements
+**Why.** Skylink's night host idled three nights (10-26 to 10-28) because no pass ran. The owner accepts that the day host is often off.
+**Done.** Backlog item 2 and `docs/design.md` now require a default queue (dev seeds only, commit recorded, empty until the simulator
+exists) and missed-pass notes by the next pass. Docs only; nothing built, night host untouched.
+**Decision.** Build it with the plumbing.
+
