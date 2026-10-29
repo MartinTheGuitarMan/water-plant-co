@@ -1,6 +1,6 @@
 # Backlog (ranked; shown five at a time)
 
-1. **Pre-registration** (`docs/success-criteria.md`): plant, wear model, arms, metrics, pass rules, dev and locked seeds, hypotheses.
+1. ~~**Pre-registration**~~ done 2026-10-29 (`docs/success-criteria.md`).
 2. **Night-host plumbing** (owner's OK given 2026-10-25, once, for exactly this: the checkout on the night host and installing
    this repo's Python packages there with uv): a checkout of this repo on the night host and a sync script (git bundles
    over ssh, like Skylink's `night-sync.sh`) with status / push / run / pull, refusing while a Skylink night job runs.

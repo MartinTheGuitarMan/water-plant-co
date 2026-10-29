@@ -16,3 +16,16 @@ texts renamed. **Decision.** Still not started.
 ## 2026-10-25: the loop is switched on
 **Owner.** "Go": a scheduled daily pass at 09:00 on the day host; compute on the night host in daytime; the night-host checkout and
 one uv package install there are approved. **Next pass.** Write the pre-registration only, commit it, stop.
+
+## 2026-10-29: pre-registration for study 1 (Pass 1 of 21)
+**Why.** The loop's first step: criteria before code. No journal entry from 2026-10-26 to 10-28, so this is the first pass that ran.
+**Result.** `docs/success-criteria.md` committed on its own (7da494b): plant (two tanks, two alternating pumps with hidden swaps,
+pump and system curves), wear as flow loss at equal head (5/10/20 %, 3- or 14-day ramp, one pump), demand, leaks and demand growth
+as nuisances, level-sensor faults (half the scenarios get one in the reference window); arms (a) online-adaptive, (b) frozen checked
+reference per pump, (b-unchecked), (c) pump vs pump; metrics M1-M6; criteria C1-C4; fixed verdict wording; hypotheses H1-H8.
+Dev seeds 1-5, locked seeds 101-115 (not run).
+**Read honestly.** The pass rules are guesses at what an operator would accept, not derived from anything; they now bind. Arm
+parameters stay tunable on dev seeds until a freeze amendment, which also names the primary arm.
+**Decision.** Stop here as the loop says. Next pass: night-host plumbing.
+
+Pass 2026-10-29: no finding (pre-registration only). Open ideas: 4

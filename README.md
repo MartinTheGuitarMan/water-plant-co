@@ -5,8 +5,8 @@ How much can it learn about its own equipment from the data it already has?**
 
 The experiments here study one company. The first method is **virtual pump sensors**: can the tanks tell us how the pumps are doing?
 
-Status: **not started.** The repo exists; no criteria, code or numbers yet. The pre-registration comes first
-([`docs/success-criteria.md`](docs/success-criteria.md)).
+Status: **pre-registered, not built** (2026-10-29). Criteria, arms and seeds are fixed in
+[`docs/success-criteria.md`](docs/success-criteria.md); no code or numbers yet.
 
 ## The company and the plant
 
@@ -64,7 +64,7 @@ This is the follow-up to [Skylink Station](https://github.com/MartinTheGuitarMan
 ## Layout (so far)
 - `docs/daily-loop.md`: how the experiment runs by itself, offline, one pass a day.
 - `docs/design.md`: first design notes (a draft, not pre-registered).
-- `docs/success-criteria.md`: the pre-registration, empty until written.
+- `docs/success-criteria.md`: the pre-registration for study 1.
 - `JOURNAL.md`, `BACKLOG.md`: what was tried and found; what is next.
 - `src/wpc/`, `tests/`: code, once the criteria exist.
 
