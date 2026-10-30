@@ -16,6 +16,7 @@ host) that orchestrates runs on the night host; one pass, report, stop. The rule
 
 ## The pass
 1. **Look.** `git status -sb`, `git log --oneline -5`. Read the newest `JOURNAL.md` entry and the top of `BACKLOG.md`.
+   `scripts/night-sync.sh pull`, then `uv run python -m wpc.missed`: note any missed passes in the journal; no backfill.
 2. **Pre-registration first.** While `docs/success-criteria.md` has no criteria, the pass writes it, for the first study only
    (virtual pump sensors, level-only): plant and wear model, arms, metrics, pass rules, dev and locked seeds, hypotheses. Commit it on
    its own, with no code in the same commit, then stop and report. The next pass starts building.

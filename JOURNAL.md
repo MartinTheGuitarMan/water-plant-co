@@ -36,3 +36,20 @@ Pass 2026-10-29: no finding (pre-registration only). Open ideas: 4
 exists) and missed-pass notes by the next pass. Docs only; nothing built, night host untouched.
 **Decision.** Build it with the plumbing.
 
+
+## 2026-10-30: night-host plumbing (Pass 2 of 21)
+**Why.** First open backlog item; nothing can run on the night host without it.
+**Result.** `wpc.night` works through `config/queue.txt`, then `config/default-queue.txt`: 07:00-22:00, 30 minutes of compute a day
+(counted across starts), refuses while a Skylink job runs, logs every start in `runs/night-log.tsv` with its commit. A locked seed is
+an error in the default queue, and in the queue unless `--allow-locked` is given (verdict step only). `wpc.missed` compares journal
+pass dates with the log. `scripts/night-sync.sh` does setup, status, push, run, pull. 28 tests green on the day host. Checkout created on
+the night host (95 MB, packages installed with uv, as approved); smoke run logged "nothing queued, fallback empty" at b523d8f.
+Skylink's checkout was not touched. Free disk on the night host: 13 GB.
+**Read honestly.** The tests prove the rules with a fake clock and fake Skylink check; on the night host only the idle path has run,
+so the real pgrep guard, a real cut and the budget have not been seen live. **The fallback is not automatic yet**: nothing on the night
+host starts the runner, because a timer there is outside the approval (checkout and packages only). Until the owner says yes, a
+missed pass still means an idle day, which is what the requirement was meant to stop. Skylink's own `busy` pattern over ssh may match
+its own shell line (no brackets); not checked and not touched, noted for its owner.
+**Decision.** Item done apart from the timer, which goes to the owner. Not built around. Next pass: simulator.
+
+Pass 2026-10-30: finding: the fallback cannot start itself without a timer on the night host, which needs the owner's yes. Open ideas: 3
