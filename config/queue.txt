@@ -1,0 +1,2 @@
+# Work a daily pass queues for the night host. <run-id> <seed> <wpc.module> [args]   (# comments ok)
+# wpc.night runs it at the next start; a locked seed is refused here until the verdict step.

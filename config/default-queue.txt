@@ -1,0 +1,2 @@
+# Night fallback: runs when config/queue.txt has nothing left. Same format. Dev seeds only; a locked seed is an error.
+# Empty until the simulator exists (backlog: Night-host plumbing).
