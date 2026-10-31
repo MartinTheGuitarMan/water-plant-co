@@ -2,6 +2,7 @@
 
 Every number marked "not pre-registered" is a simulator detail the pre-registration left open; the analysis never sees any of them.
 """
+import hashlib
 import math
 from dataclasses import dataclass
 
@@ -22,6 +23,8 @@ INFLOW_GAIN = 80.0        # m³/h per m, not pre-registered
 INFLOW_MAX = 250.0        # m³/h, not pre-registered
 INFLOW_RATE = 60.0        # m³/h per hour, not pre-registered
 BALANCE_LIMIT = 1e-6
+NOISE_SD_M = 0.005
+FAULT_KINDS = ("spike", "stuck", "drift", "step", "dropout")
 MAX_STARTS = 5000
 MAX_ATTEMPTS = 20
 STREAMS = ("plant", "demand", "bursts", "nuisance", "swaps", "wear", "sensor_reservoir", "sensor_source")
@@ -196,15 +199,69 @@ def balance(p: Plant, h_r: float, h_s: float, pumped: float, delivered: float, t
 
 
 def void_reason(result: dict) -> str | None:
-    if np.nanmin(result["source"]) <= 0:
+    if result["source_true"].min() <= 0:
         return "source ran dry"
-    if np.nanmax(result["source"]) >= SOURCE_HEIGHT_M:
+    if result["source_true"].max() >= SOURCE_HEIGHT_M:
         return "source spilled"
-    if np.nanmin(result["reservoir"]) <= 0:
+    if result["reservoir_true"].min() <= 0:
         return "reservoir ran dry"
     if result["balance"] >= BALANCE_LIMIT:
         return "water balance"
     return None
+
+
+def draw_faults(rng: np.random.Generator, days: int, forced: bool = False) -> list[dict]:
+    """One fault per 10 days on average, kind drawn evenly. Drift ends with its offset gone; only a step is permanent."""
+    faults = []
+    for i in range(rng.poisson(days / 10) + int(forced)):
+        kind = FAULT_KINDS[int(rng.integers(len(FAULT_KINDS)))]
+        is_forced = forced and i == 0
+        start = float(rng.uniform(0, 14 if is_forced else days)) * 1440
+        sign = float(rng.choice((-1.0, 1.0)))
+        minutes = {"spike": 1.0, "stuck": float(rng.uniform(1, 12)) * 60, "drift": float(rng.uniform(1, 3)) * 1440,
+                   "step": 0.0, "dropout": float(rng.uniform(1, 24)) * 60}[kind]
+        size = {"spike": sign * float(rng.uniform(0.10, 0.50)), "step": sign * float(rng.uniform(0.05, 0.20)),
+                "drift": sign * 0.005}.get(kind, 0.0)   # m, or m/h for a drift
+        faults.append({"kind": kind, "start_min": int(start), "minutes": int(minutes), "size": size, "forced": is_forced})
+    return sorted(faults, key=lambda f: f["start_min"])
+
+
+def sensor_log(level: np.ndarray, noise: np.ndarray, faults: list[dict]) -> np.ndarray:
+    """True level per minute to what the control system logged: faults and noise, then 1 cm steps, then gaps. NaN = missing."""
+    t = np.arange(len(level))
+    y = level + noise
+    for f in faults:
+        a, b = f["start_min"], f["start_min"] + f["minutes"]
+        if f["kind"] == "spike":
+            y[a:a + 1] += f["size"]
+        elif f["kind"] == "step":
+            y[a:] += f["size"]
+        elif f["kind"] == "drift":
+            y[a:b] += f["size"] * (t[a:b] - a) / 60
+    for f in faults:
+        if f["kind"] == "stuck" and f["start_min"] < len(y):
+            y[f["start_min"]:f["start_min"] + f["minutes"]] = y[f["start_min"]]
+    y = np.round(y * 100) / 100
+    for f in faults:
+        if f["kind"] == "dropout":
+            y[f["start_min"]:f["start_min"] + f["minutes"]] = np.nan
+    return y
+
+
+def draw_sensors(streams: dict, n: int, days: int) -> dict:
+    """Noise and faults per sensor. The noise is drawn here, once, so a run and its twin share it."""
+    forced = bool(streams["nuisance"].random() < 0.5)
+    on_reservoir = bool(streams["nuisance"].random() < 0.5)
+    drawn = {}
+    for name, stream, gets_forced in (("reservoir", "sensor_reservoir", forced and on_reservoir),
+                                      ("source", "sensor_source", forced and not on_reservoir)):
+        rng = streams[stream]
+        drawn[name] = {"noise": rng.normal(0, NOISE_SD_M, n), "faults": draw_faults(rng, days, gets_forced)}
+    return {"forced_fault": forced, **drawn}
+
+
+def levels_hash(reservoir: np.ndarray, source: np.ndarray) -> str:
+    return hashlib.sha256(reservoir.tobytes() + source.tobytes()).hexdigest()
 
 
 def draw_streams(seed: int, condition: int, attempt: int) -> dict:
@@ -225,12 +282,18 @@ def simulate(seed: int, condition: int, days: int = DAYS) -> tuple[dict, dict]:
         rng = streams["wear"]
         worn, onset = int(rng.integers(2)), float(rng.uniform(22, 35))
         swaps = streams["swaps"].random(MAX_STARTS)
+        sensors = draw_sensors(streams, days * 1440, days)
         t_days = np.arange(len(outflow)) * DT_H / 24
 
         pair = []
         for d_final in (final, 0.0):
             r = integrate(p, demand["mean"], outflow, wear_curve(t_days, onset, ramp, d_final), worn, swaps)
-            r.update(plant=p, demand=demand, wear={"pump": worn, "onset_day": onset, "final": d_final, "ramp_days": ramp})
+            r["reservoir_true"], r["source_true"] = r.pop("reservoir"), r.pop("source")
+            r["reservoir"] = sensor_log(r["reservoir_true"], sensors["reservoir"]["noise"], sensors["reservoir"]["faults"])
+            r["source"] = sensor_log(r["source_true"], sensors["source"]["noise"], sensors["source"]["faults"])
+            r.update(plant=p, demand=demand, wear={"pump": worn, "onset_day": onset, "final": d_final, "ramp_days": ramp},
+                     forced_fault=sensors["forced_fault"], faults={k: sensors[k]["faults"] for k in ("reservoir", "source")},
+                     levels_sha256=levels_hash(r["reservoir"], r["source"]))
             pair.append(r)
         reasons = [(tag, void_reason(r)) for tag, r in zip(("degraded", "twin"), pair)]
         bad = [f"{tag}: {why}" for tag, why in reasons if why]
