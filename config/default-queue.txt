@@ -1,2 +1,6 @@
 # Night fallback: runs when config/queue.txt has nothing left. Same format. Dev seeds only; a locked seed is an error.
-# Empty until the simulator exists (backlog: Night-host plumbing).
+dev-sim-1 1 wpc.sim
+dev-sim-2 2 wpc.sim
+dev-sim-3 3 wpc.sim
+dev-sim-4 4 wpc.sim
+dev-sim-5 5 wpc.sim

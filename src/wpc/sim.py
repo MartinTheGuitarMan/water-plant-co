@@ -1,10 +1,18 @@
 """Plant simulator for study 1 with ground truth (docs/success-criteria.md, section 1). Owns event time and the truth log.
 
+    python -m wpc.sim --seed 1 --out runs/dev-sim-1 [--days 63]
+
+Writes <out>/<condition>/{degraded,twin}/levels.npz (the two logged level series and the two tank areas, all the analysis gets),
+truth.json next to each, and <out>/summary.json.
 Every number marked "not pre-registered" is a simulator detail the pre-registration left open; the analysis never sees any of them.
 """
+import argparse
 import hashlib
+import json
 import math
-from dataclasses import dataclass
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 import numpy as np
 from scipy.signal import lfilter
@@ -303,3 +311,61 @@ def simulate(seed: int, condition: int, days: int = DAYS) -> tuple[dict, dict]:
             return pair[0], pair[1]
         voids.append({"attempt": attempt, "reasons": bad})
     raise RuntimeError(f"seed {seed} condition {condition}: void {MAX_ATTEMPTS} times")
+
+
+def truth_log(seed: int, condition: int, r: dict) -> dict:
+    final, ramp = CONDITIONS[condition]
+    bursts = [(b["start_h"] * 3600, (b["start_h"] + b["hours"]) * 3600) for b in r["demand"]["bursts"]]
+    runs = [{**run, "burst": any(a < run["stop_s"] and run["start_s"] < b for a, b in bursts), "both_pumps": False}
+            for run in r["runs"]]
+    return {
+        "seed": seed, "condition": {"d": final, "ramp_days": ramp}, "plant": asdict(r["plant"]), "wear": r["wear"],
+        "demand": r["demand"], "forced_fault": r["forced_fault"], "faults": r["faults"], "runs": runs, "voids": r["voids"],
+        "balance": r["balance"], "levels_sha256": r["levels_sha256"],
+        "levels": {"reservoir": [float(r["reservoir_true"].min()), float(r["reservoir_true"].max())],
+                   "source": [float(r["source_true"].min()), float(r["source_true"].max())]},
+    }
+
+
+def write_scenario(folder: Path, truth: dict, r: dict) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(folder / "levels.npz", reservoir_m=r["reservoir"], source_m=r["source"],
+                        area_reservoir_m2=r["plant"].area_reservoir, area_source_m2=r["plant"].area_source)
+    (folder / "truth.json").write_text(json.dumps(truth, indent=1) + "\n")
+
+
+def summary_row(truth: dict) -> dict:
+    runs, w = truth["runs"], truth["wear"]
+    worn = [r for r in runs if r["pump"] == w["pump"]]
+    hours = [(r["stop_s"] - r["start_s"]) / 3600 for r in runs]
+    return {
+        "runs": len(runs), "voids": len(truth["voids"]), "run_hours_median": float(np.median(hours)), "run_hours_max": max(hours),
+        "swap_share": sum(r["swapped"] for r in runs) / len(runs), "source_range_m": truth["levels"]["source"],
+        "reservoir_range_m": truth["levels"]["reservoir"], "balance": truth["balance"], "d_end": worn[-1]["d"],
+        "flow_loss_end": worn[-1]["flow_loss"], "q_true_median": float(np.median([r["q_true"] for r in runs])),
+        "faults": sum(len(f) for f in truth["faults"].values()), "forced_fault": truth["forced_fault"],
+        "leak": truth["demand"]["leak"]["on"], "growth": truth["demand"]["growth"]["on"], "bursts": len(truth["demand"]["bursts"]),
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--days", type=int, default=DAYS)
+    a = ap.parse_args()
+    started = time.monotonic()
+    rows = {}
+    for condition, (final, ramp) in enumerate(CONDITIONS):
+        name = f"d{final * 100:02.0f}-r{ramp:02d}"
+        for tag, r in zip(("degraded", "twin"), simulate(a.seed, condition, a.days)):
+            truth = truth_log(a.seed, condition, r)
+            write_scenario(a.out / name / tag, truth, r)
+            rows[f"{name}/{tag}"] = summary_row(truth)
+    summary = {"seed": a.seed, "days": a.days, "seconds": time.monotonic() - started, "scenarios": rows}
+    (a.out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(f"seed {a.seed}: {len(rows)} scenarios in {summary['seconds']:.0f} s")
+
+
+if __name__ == "__main__":
+    main()

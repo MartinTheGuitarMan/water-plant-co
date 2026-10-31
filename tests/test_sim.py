@@ -1,7 +1,11 @@
+import json
+import sys
+
 import numpy as np
 import pytest
 
 from wpc import sim
+from wpc.night import parse_queue
 from wpc.sim import CONDITIONS, DT_H, Plant, flow, simulate
 
 
@@ -224,3 +228,23 @@ def test_forced_faults_appear_in_half_the_scenarios_on_one_sensor():
             assert len(flagged) == int(s["forced_fault"])
             hits += s["forced_fault"]
     assert 5 <= hits <= 25
+
+
+def test_the_run_writes_levels_the_analysis_may_see_and_keeps_truth_apart(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["wpc.sim", "--seed", "1", "--out", str(tmp_path), "--days", "2"])
+    sim.main()
+    folder = tmp_path / "d20-r14" / "twin"
+    with np.load(folder / "levels.npz") as z:
+        assert set(z.files) == {"reservoir_m", "source_m", "area_reservoir_m2", "area_source_m2"}
+        res, src = z["reservoir_m"], z["source_m"]
+    truth = json.loads((folder / "truth.json").read_text())
+    assert len(res) == 2 * 1440
+    assert truth["levels_sha256"] == sim.levels_hash(res, src)
+    assert truth["wear"]["final"] == 0.0 and truth["condition"] == {"d": 0.2, "ramp_days": 14}
+    summary = json.loads((tmp_path / "summary.json").read_text())
+    assert len(summary["scenarios"]) == 12
+
+
+def test_the_default_queue_holds_every_dev_seed_and_no_locked_one():
+    items = parse_queue(open("config/default-queue.txt").read())
+    assert sorted(i.seed for i in items) == [1, 2, 3, 4, 5] and {i.module for i in items} == {"wpc.sim"}
