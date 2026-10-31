@@ -4,7 +4,8 @@
 2. ~~**Night-host plumbing**~~ done 2026-10-30 (`scripts/night-sync.sh`, `wpc.night`, `wpc.missed`). The default queue stays empty
    until the simulator exists. Open: nothing on the night host starts the runner by itself yet; a timer there is outside the
    owner's approval (checkout and packages), so the fallback only runs when a pass says `night-sync.sh run`. Asked in the report.
-3. **Simulator** with ground truth: two tanks, two alternating pumps, pump and system curves, demand, level-sensor faults, wear.
+3. ~~**Simulator**~~ done 2026-10-31 (`wpc.sim`): two tanks, two alternating pumps, curves, demand, sensor faults, wear, truth logs.
+   Dev seeds 1-5 are in the default queue (60 scenarios, 12 MB, under a minute on the night host).
 4. **Level-only analysis**: run detection from slope kinks, per-run flow and lift, pump attribution, frozen checked reference.
    **Checked reference** (moved from Skylink, C9 follow-up): Skylink's frozen 2-day reference missed 5 of 23 dev runs, each time
    because sensor faults fell inside it. Here the reference is built only from runs that pass checks (level sensor sane, no fault

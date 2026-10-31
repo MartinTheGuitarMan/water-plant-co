@@ -53,3 +53,27 @@ its own shell line (no brackets); not checked and not touched, noted for its own
 **Decision.** Item done apart from the timer, which goes to the owner. Not built around. Next pass: simulator.
 
 Pass 2026-10-30: finding: the fallback cannot start itself without a timer on the night host, which needs the owner's yes. Open ideas: 3
+
+
+## 2026-10-31: simulator (Pass 3 of 21)
+**Why.** First open backlog item; the analysis needs level logs and truth to score against.
+**Result.** `wpc.sim` builds section 1 of the pre-registration: `levels.npz` holds only the two logged series and the two areas,
+`truth.json` the rest. 56 tests green on the day host. Dev seeds 1-5 ran on the night host at 72ca6ea through the real runner (mode
+fallback, 34 s logged in all, nice'd, inside the window): 60 scenarios, no voids, water balance error at most 2.5e-13, swap share
+5.03 %, 175-244 runs per scenario, median run 3.1 h, longest 8.0 h, reservoir 2.99-4.50 m, source 1.46-4.72 m. No locked seed used.
+Flow loss at the operating point, mean at the end of each degraded run: D 5 % gives 3.6 %, D 10 % gives 7.2 %, D 20 % gives 15.3 %.
+**Read honestly.** The real signal is about three quarters of D, so the 5 % probe is only 3.6 %, close to the 3 % flow-error target
+(C4): H4's "5 % detected in < 50 %" looks likely, but that is a read of the arithmetic, not a measurement. The source tank swings
+up to 3 m, which moves the lift by more than the 5 % signal, so the lift correction is essential, not a refinement. The share of
+scenarios with a forced fault came out at 20 of 30 on the dev seeds (p = 0.5); chance, but the dev set has more of them than the
+locked set should. These numbers check that the simulator behaves; they say nothing yet about detection. The runner has now done
+real work on the night host, but the Skylink refusal and a budget cut are still unseen live.
+Choices the pre-registration left open (no threshold touched, nothing the analysis sees): each condition has its own draws rather
+than sharing a plant across a seed; treatment inflow base = mean demand, gain 80 m³/h per m, limit 250 m³/h, rate 60 m³/h per hour;
+the daily shape's knots and a midday dip of 0.54 that gives a weekday mean of 1 (a weekend day comes out about 1 % higher); the
+forced fault goes on a random sensor with a random kind; a drift's offset clears when it ends; duty alternates by start count, so a
+swap does not shift it; a dry reservoir also voids a scenario. Section 0 mentions runs with both pumps, section 1.1 has one at a
+time, so `both_pumps` is always false.
+**Decision.** Item done. Next pass: level-only analysis on the dev seeds, front end first (run detection and per-run flow).
+
+Pass 2026-10-31: finding: flow loss at the operating point is about three quarters of D (3.6 / 7.2 / 15.3 %), so the 5 % probe sits near the flow-error target. Open ideas: 2
