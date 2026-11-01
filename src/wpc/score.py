@@ -18,7 +18,9 @@ from wpc import frontend
 
 TOLERANCE_S = 300       # M1: start and stop each within ±5 min
 FROM_DAY = 14           # earliest end of a reference window; arms score from the real end of theirs
-FIT_WINDOWS = (20, 30, 45)
+FIT_WINDOWS = (30, 45, 60)
+REFERENCE_DAYS = (14, 21)   # section 2, arm (b): the window and its furthest extension
+REFERENCE_RUNS = 8
 ESTIMATORS = ("q_whole", "q_reservoir", "q_source", "q_kink")
 
 
@@ -42,6 +44,17 @@ def clear_of_faults(t: dict, stretches: list[tuple[int, int]]) -> bool:
     return not any(a * 60 < t["stop_s"] and t["start_s"] < b * 60 for a, b in stretches)
 
 
+def reference_counts(truth: dict, runs: list[dict], ignore: tuple[str, ...] = ()) -> dict:
+    """Accepted runs per true pump in the reference window. True pumps, so an upper bound until attribution exists."""
+    counts = {str(day): [0, 0] for day in REFERENCE_DAYS}
+    for d, t in match_runs(runs, truth["runs"]):
+        if set(d["checks"]) - set(ignore):
+            continue
+        for day in REFERENCE_DAYS:
+            counts[str(day)][t["pump"]] += t["stop_s"] <= day * 86400
+    return counts
+
+
 def score_scenario(truth: dict, runs: list[dict]) -> dict:
     t0 = FROM_DAY * 86400
     true_runs = [t for t in truth["runs"] if t["start_s"] >= t0 and not t["open"]]
@@ -56,6 +69,9 @@ def score_scenario(truth: dict, runs: list[dict]) -> dict:
         "failed": {},
         "errors": {name: [] for name in ESTIMATORS},
         "burst_errors": [],
+        "demand_gaps": [],
+        "reference": reference_counts(truth, runs),
+        "reference_no_demand_check": reference_counts(truth, runs, ("demand",)),
     }
     for d in found:
         for c in d["checks"]:
@@ -67,6 +83,7 @@ def score_scenario(truth: dict, runs: list[dict]) -> dict:
             row["errors"][name].append(float(d[name] / t["q_true"] - 1))
         if t["burst"]:
             row["burst_errors"].append(float(d["q_kink"] / t["q_true"] - 1))
+        row["demand_gaps"].append(float(((d["demand_before"] + d["demand_after"]) / 2 - t["outflow_mean"]) / t["q_true"]))
     return row
 
 
@@ -84,12 +101,20 @@ def pool_rows(rows: list[dict]) -> dict:
         m2[name] = {"n": len(e), "median_abs": float(np.median(np.abs(e))), "p90_abs": float(np.percentile(np.abs(e), 90)),
                     "bias": float(e.mean())} if len(e) else {"n": 0}
     burst = np.abs(np.array([x for r in rows for x in r["burst_errors"]]))
+    gaps = [x for r in rows for x in r["demand_gaps"]]
+
+    def reached(key: str, day: int) -> float:
+        return float(np.mean([n >= REFERENCE_RUNS for r in rows for n in r[key][str(day)]]))
+
     return {
         **total, "failed": failed,
         "m1_precision": total["matched"] / max(total["detected"], 1), "m1_recall": total["matched"] / max(total["true"], 1),
         "m1_recall_calm": total["calm_matched"] / max(total["calm_true"], 1),
         "accepted_share": total["accepted"] / max(total["detected"], 1),
         "m2": m2, "m2_burst_kink": float(np.median(burst)) if len(burst) else None,
+        "demand_gap_mean": float(np.mean(gaps)) if gaps else None,   # interpolated minus true demand, as a share of the flow
+        "pumps_with_reference": {day: reached("reference", day) for day in REFERENCE_DAYS},
+        "pumps_with_reference_no_demand_check": {day: reached("reference_no_demand_check", day) for day in REFERENCE_DAYS},
     }
 
 

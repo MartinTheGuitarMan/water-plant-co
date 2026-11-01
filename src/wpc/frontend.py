@@ -19,7 +19,7 @@ KINK_WINDOW = 15        # minutes either side when searching for slope changes
 KINK_MIN_FLOW = 90.0    # m³/h, well above a demand burst, well below a worn pump
 EVENT_GAP = 30          # minutes between two events at least
 REFINE = 4              # minutes around a peak to place the kink
-FIT_WINDOW = 30         # minutes either side of the kink for the flow fit
+FIT_WINDOW = 45         # minutes either side of the kink for the flow fit
 DEMAND_WINDOW = 30      # minutes before a start and after a stop
 RUN_MARGIN = 5          # minutes cut off each end of a run for its slope
 
