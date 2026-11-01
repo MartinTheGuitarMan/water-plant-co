@@ -6,7 +6,9 @@
    owner's approval (checkout and packages), so the fallback only runs when a pass says `night-sync.sh run`. Asked in the report.
 3. ~~**Simulator**~~ done 2026-10-31 (`wpc.sim`): two tanks, two alternating pumps, curves, demand, sensor faults, wear, truth logs.
    Dev seeds 1-5 are in the default queue (60 scenarios, 12 MB, under a minute on the night host).
-4. **Level-only analysis**: run detection from slope kinks, per-run flow and lift, pump attribution, frozen checked reference.
+4. **Level-only analysis**: ~~run detection from slope kinks, per-run flow and lift, run checks, M1 and M2~~ done 2026-11-01
+   (`wpc.frontend`, `wpc.score`). Next: pump attribution (M3), then the frozen checked reference, then the arms. Owner's question open:
+   the 30 % demand check leaves 43 % of pumps without a reference (journal 2026-11-01); it stands as written unless the owner says otherwise.
    **Checked reference** (moved from Skylink, C9 follow-up): Skylink's frozen 2-day reference missed 5 of 23 dev runs, each time
    because sensor faults fell inside it. Here the reference is built only from runs that pass checks (level sensor sane, no fault
    flags, demand inside its usual band), and the check itself is pre-registered.

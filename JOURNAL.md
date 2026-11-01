@@ -77,3 +77,33 @@ time, so `both_pumps` is always false.
 **Decision.** Item done. Next pass: level-only analysis on the dev seeds, front end first (run detection and per-run flow).
 
 Pass 2026-10-31: finding: flow loss at the operating point is about three quarters of D (3.6 / 7.2 / 15.3 %), so the 5 % probe sits near the flow-error target. Open ideas: 2
+
+
+## 2026-11-01: front end, run detection and per-run flow (Pass 4 of 21)
+**Why.** First open backlog item, front end first.
+**Result.** `wpc.frontend` cleans the levels, finds kinks in both tanks, pairs them into runs and gives flow, lift and the run checks.
+`wpc.score` compares with truth; both are in the default queue. 71 tests green on the day host. Dev seeds 1-5 ran on the night host
+at dffa143 and 22f8c2d (real runner, mode fallback, 151 s today, inside the window); no locked seed used. From day 14, 60 scenarios:
+M1 precision 100 %, recall 99.98 % (9660 of 9662), and every run clear of faults found (8384 of 8384). M2 on accepted runs at
+a 45 min fit: `q_kink` median 1.1 %, 90th percentile 2.7 %, bias 0.0 %, 1.9 % on runs with a burst; `q_source` alone 1.1 %,
+`q_reservoir` alone 1.7 %; the pre-registered `q_whole` 11.1 %, bias -9.7 %. Run checks: 22.9 % accepted; failures were demand 7303,
+level 764, unconfirmed 403, cross 264, length 23 (a run can fail several).
+**Finding that matters.** The 30 % demand check (section 2, step 5) rejects 76 % of the runs. Counted with true pumps, so an upper
+bound before attribution, only 10 % of pumps have 8 accepted runs by day 14 and 57 % by day 21, the last day allowed; with the demand
+check ignored it is 100 % on both days. A pump without a reference counts every later miss, so as written about 43 % of pumps
+are out of arms (b) and likely (c), and C1 at D = 20 % (90 %) looks out of reach for a reason unrelated to the study's question.
+The check protected the whole-run formula from demand moving during a run; the kink estimate barely needs that protection.
+**Read honestly.** The strong M1 and M2 are on a simulator whose demand is smooth by construction (cosine knots, 1 h noise), and the
+kink method benefits directly from that; a real plant could be less kind. M2 covers accepted runs only, so it says nothing about the
+rejected 77 %. Twins share their first weeks, so 60 scenarios are about 30 independent ones. The window was chosen on these same seeds
+(1.4 % at 30 min, 1.1 % at 45, 1.2 % at 60). The selection explanation is measured, not assumed: interpolated demand sits 8.1 % of the
+flow below true demand, out of the -9.7 % bias; the remaining 1.6 % is not explained. The 43 % is a count of runs, not a measured
+detection rate; no arm exists yet. Sensor step faults are only spliced when both sides are in the log. H2 holds for `q_kink` but its
+second half does not: burst runs are not clearly the worst. H1's "stuck and dropout cause most misses" cannot be judged from 2 misses.
+**Process slip.** dffa143 was committed with one test failing (the default-queue test, out of date after an intended change), because
+my command did not stop on the failure. Fixed in fbcf646, which was not on the night host for the first run; the failing test touched
+no running code, and 22f8c2d includes the fix. Later commits were gated on a green run.
+**Decision.** Amendment committed: Q̂ from the kinks (allowed, no threshold touched). The 30 % check is a pre-registered number, so it
+stays as written and goes to the owner; not relabelled or worked around. Next pass: pump attribution, then the reference.
+
+Pass 2026-11-01: finding: the pre-registered 30 % demand check leaves about 43 % of pumps without a reference by day 21, and the whole-run flow formula is 11 % off for a selection reason; kink flow is 1.1 %. Open ideas: 2
