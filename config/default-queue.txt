@@ -4,3 +4,8 @@ dev-sim-2 2 wpc.sim
 dev-sim-3 3 wpc.sim
 dev-sim-4 4 wpc.sim
 dev-sim-5 5 wpc.sim
+dev-fe-1 1 wpc.score --sim runs/dev-sim-1
+dev-fe-2 2 wpc.score --sim runs/dev-sim-2
+dev-fe-3 3 wpc.score --sim runs/dev-sim-3
+dev-fe-4 4 wpc.score --sim runs/dev-sim-4
+dev-fe-5 5 wpc.score --sim runs/dev-sim-5
