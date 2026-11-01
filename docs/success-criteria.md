@@ -154,3 +154,15 @@ Scored from the end of each pump's reference window to day 63.
 - Richer signals (pump states, current, setpoints, flow meters) and small-model arms are later studies, each with its own amendment.
 
 ## Amendments
+
+### 2026-11-01: per-run flow measured at the kinks (section 2, step 2)
+**Change.** Q̂ for arms (b), (b-unchecked) and (c) becomes the mean of the flow steps at a run's start and stop, each read from a local
+fit (quadratic with a kink at the event, ±45 min) in both tanks: A_r × the reservoir's slope change and A_s × the source's. The
+cross-check against the source tank stays, now as reservoir flow against source flow. The whole-run formula of step 2 stays in the
+scores as `q_whole`, so the comparison remains visible.
+**Reason.** On dev seeds 1-5 (60 scenarios, accepted runs, day 14 on) the formula as written has a median error of 10.8 % and a bias
+of -9.4 %, against a 3 % target (C4). The run check only accepts runs whose demand is similar before and after, which picks runs
+across a demand peak: there the interpolated demand is too low, by 8 % of the flow on average. The kink estimate has a median error of
+1.1 % and a bias of 0.0 %, because demand barely moves across a kink.
+**Not changed.** No threshold, pass rule, verdict wording, hypothesis or seed. The 30 % demand check in step 5 stands as written. No
+locked seed was run or read. Arm parameters, including the fit window, stay tunable until the freeze amendment.
