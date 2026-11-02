@@ -35,12 +35,6 @@ def test_identical_pumps_fall_back_on_alternation():
     assert attribute.attribute(make_runs(pumps, (200.0, 200.0))) == pumps
 
 
-def test_a_lost_step_is_recovered():
-    pumps = [i % 2 for i in range(30)] + [1 - i % 2 for i in range(30)]
-    labels = attribute.attribute(make_runs(pumps, (200.0, 190.0)))
-    assert labels[:30] == pumps[:30] and labels[36:] == pumps[36:]
-
-
 def test_wear_on_nearly_equal_pumps_does_not_flip_the_labels():
     pumps = [i % 2 for i in range(120)]
     runs = make_runs(pumps, (200.0, 199.7), noise=1.5)
