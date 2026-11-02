@@ -166,3 +166,14 @@ across a demand peak: there the interpolated demand is too low, by 8 % of the fl
 1.1 % and a bias of 0.0 %, because demand barely moves across a kink.
 **Not changed.** No threshold, pass rule, verdict wording, hypothesis or seed. The 30 % demand check in step 5 stands as written. No
 locked seed was run or read. Arm parameters, including the fit window, stay tunable until the freeze amendment.
+
+### 2026-11-02: pump signature from recent runs, not from the reference (section 2, step 4)
+**Change.** Attribution stays alternation corrected by each pump's flow signature, but the signature is the median lift-corrected
+flow of that pump's last 6 runs, not a value frozen in the reference. A run is moved to the other pump only as an isolated swap:
+its flow fits the other pump, and that turn's previous run was not moved. Labels use earlier runs only. Attribution has no way to
+repair a lost step.
+**Reason.** Step 4 needs a signature before the reference exists, since the reference is built per pump from attributed runs. A frozen
+signature would also misread wear as swaps, because a worn pump's flow moves away from it, which is the signal the arms need. On dev
+seeds 1-5, label repairs (both tried) lowered M3 from 94.0 % to 93.0 % and 89.8 %, and the worst scenario to 39.6 %.
+**Not changed.** No threshold, pass rule, verdict wording, hypothesis or seed; the M3 target stays 95 %. No locked seed was run or read.
+Arm parameters stay tunable until the freeze amendment.
