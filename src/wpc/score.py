@@ -95,7 +95,12 @@ def attribution_row(truth: dict, runs: list[dict]) -> dict:
     agree = [labels[id(d)] == t["pump"] for d, t in pairs]
     flip = sum(agree) < len(agree) / 2
     q0, q1 = truth["plant"]["q_design"]
-    row = {"gap": abs(q1 / q0 - 1), "n": 0, "right": 0, "early_n": 0, "early_right": 0,
+    seen_true, seen = {id(t) for _, t in pairs}, {id(d) for d, _ in pairs}
+    row = {"lost_days": [round(t["start_s"] / 86400, 2) for t in truth["runs"] if id(t) not in seen_true and not t["open"]],
+           "extra_days": [round(d["start_min"] / 1440, 2) for d in runs if id(d) not in seen],
+           "rise_days": [round(d["start_min"] / 1440, 2) for d in runs if d["idle_rise"] >= attribute.MISSED_RISE_M],
+           "largest_rise": max((d["idle_rise"] for d in runs), default=0.0),
+           "gap": abs(q1 / q0 - 1), "n": 0, "right": 0, "early_n": 0, "early_right": 0,
            "wrong_swapped": 0, "wrong_worn": 0, "wrong_other": 0, "swapped": 0, "swapped_found": 0}
     for (d, t), same in zip(pairs, agree):
         right = same != flip
@@ -113,7 +118,7 @@ def attribution_row(truth: dict, runs: list[dict]) -> dict:
 
 
 def pool_m3(rows: list[dict]) -> dict:
-    total = {k: sum(r[k] for r in rows) for k in rows[0] if k != "gap"}
+    total = {k: sum(r[k] for r in rows) for k in rows[0] if isinstance(rows[0][k], int)}
     small = [r for r in rows if r["gap"] < SMALL_GAP]
     large = [r for r in rows if r["gap"] >= SMALL_GAP]
 
