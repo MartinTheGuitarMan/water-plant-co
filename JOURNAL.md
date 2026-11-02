@@ -107,3 +107,28 @@ no running code, and 22f8c2d includes the fix. Later commits were gated on a gre
 stays as written and goes to the owner; not relabelled or worked around. Next pass: pump attribution, then the reference.
 
 Pass 2026-11-01: finding: the pre-registered 30 % demand check leaves about 43 % of pumps without a reference by day 21, and the whole-run flow formula is 11 % off for a selection reason; kink flow is 1.1 %. Open ideas: 2
+
+
+## 2026-11-02: pump attribution, M3 (Pass 5 of 21)
+TLDR: Built pump attribution from flow and turn order, because the per-pump reference needs it; M3 is 94.0 %, just under the 95 % target.
+**Why.** First open backlog item. No answer from the owner on the 30 % demand check, so it stands as written.
+**Result.** `wpc.attribute`: alternation, a hidden swap called when a run's lift-corrected flow fits the other pump's last 6 runs, and
+causal labels. 79 tests green on the day host at 3c1e729. Dev seeds 1-5 on the night host (real runner, mode fallback, 383 s today over
+four commits, inside the window); no locked seed used. M1 and M2 unchanged. M3 from day 14: **94.0 %** (9101 of 9680), days 1-14:
+94.2 % (2626 of 2788), target 95 % (C4). Errors: 371 hidden swaps, 164 other, 44 on worn runs. 112 of 483 hidden swaps found (23 %).
+44 of 60 scenarios have pumps within 2 %: mean M3 95.5 %, against 90.8 % for the 16 others.
+**Read honestly.** Plain alternation would score about 95 % with no lost step, so the correction has not shown it adds anything
+overall, though I did not run alternation alone and that figure is arithmetic. H3's "nearly all errors are hidden swaps" fails: 64 % are. The
+higher pumps' 90.8 % is partly the one lost run below (it falls in a 2.4 % pair) and false swaps are not separated from it. Both
+M3 numbers come from scenarios that share a seed and early weeks. What M3 costs the arms is unknown until they exist.
+**Lost run.** One true run (seed 1, day 42, in two scenarios) is missed and the turns stay shifted after it: 57 % M3 in those two.
+It is the largest single error. No repair is in the code. Tried and dropped: a reservoir climb between runs (never fired, largest
+climb 3 cm, cause of the hiding not established); flip rules (four mismatches: 93.0 %, worst 39.6 %; summed evidence: 89.8 %), which fire on
+healthy or worn scenarios. The flip tests passed on hand-made runs and failed on the dev seeds.
+**Process slip, second time.** 9e76bcc was committed and sent to the night host with one test failing, because `pytest | tail` hides the
+exit code. Same cause as pass 4; that entry's "later commits were gated" did not fix the method. 9e76bcc ran on dev seeds only and its
+numbers are the 89.8 % above. Fixed in 3c1e729; gating now reads pytest's exit code, and `docs/daily-loop.md` says so.
+**Decision.** Item done with M3 under the soft target; no verdict depends on C4 alone. Amendment committed for the recent-run signature.
+Next pass: the frozen checked reference, then arm (b). That will show what the demand check and M3 actually cost.
+
+Pass 2026-11-02: finding: attribution reaches 94.0 %, and one lost run shifts the labels for the rest of a scenario with no safe repair yet. Open ideas: 2

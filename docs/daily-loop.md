@@ -21,7 +21,7 @@ host) that orchestrates runs on the night host; one pass, report, stop. The rule
    (virtual pump sensors, level-only): plant and wear model, arms, metrics, pass rules, dev and locked seeds, hypotheses. Commit it on
    its own, with no code in the same commit, then stop and report. The next pass starts building.
 3. **Build the next step.** The first open item in `BACKLOG.md`. Small commits, one change at a time, `uv run pytest -q` green before
-   each commit.
+   each commit, gated on pytest's own exit code: no pipe in front of the commit, which hides a failure.
 4. **Run on dev seeds** what the step needs, on the night host (offline, daytime, inside the budget above). Never a locked seed before the verdict step; log every
    locked run in `JOURNAL.md`.
 5. **Write up.** In `JOURNAL.md`: one entry per finished item (Why, Result, Read honestly, Decision), and the line

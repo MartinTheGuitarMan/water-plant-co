@@ -7,7 +7,8 @@
 3. ~~**Simulator**~~ done 2026-10-31 (`wpc.sim`): two tanks, two alternating pumps, curves, demand, sensor faults, wear, truth logs.
    Dev seeds 1-5 are in the default queue (60 scenarios, 12 MB, under a minute on the night host).
 4. **Level-only analysis**: ~~run detection from slope kinks, per-run flow and lift, run checks, M1 and M2~~ done 2026-11-01
-   (`wpc.frontend`, `wpc.score`). Next: pump attribution (M3), then the frozen checked reference, then the arms. Owner's question open:
+   (`wpc.frontend`, `wpc.score`). ~~Pump attribution (M3)~~ done 2026-11-02 (`wpc.attribute`): 94.0 % on dev seeds; a lost run still
+   shifts the labels, with no safe repair yet. Next: the frozen checked reference, then the arms. Owner's question open:
    the 30 % demand check leaves 43 % of pumps without a reference (journal 2026-11-01); it stands as written unless the owner says otherwise.
    **Checked reference** (moved from Skylink, C9 follow-up): Skylink's frozen 2-day reference missed 5 of 23 dev runs, each time
    because sensor faults fell inside it. Here the reference is built only from runs that pass checks (level sensor sane, no fault
