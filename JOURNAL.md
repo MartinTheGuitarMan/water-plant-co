@@ -119,13 +119,14 @@ four commits, inside the window); no locked seed used. M1 and M2 unchanged. M3 f
 44 of 60 scenarios have pumps within 2 %: mean M3 95.5 %, against 90.8 % for the 16 others.
 **Read honestly.** Plain alternation would score about 95 % with no lost step, so the correction has not shown it adds anything
 overall, though I did not run alternation alone and that figure is arithmetic. H3's "nearly all errors are hidden swaps" fails: 64 % are. The
-higher pumps' 90.8 % is partly the one lost run below (it falls in a 2.4 % pair) and false swaps are not separated from it. Both
+wider pairs' 90.8 % is partly the one lost run below (it falls in a 2.4 % pair) and false swaps are not separated from it. Both
 M3 numbers come from scenarios that share a seed and early weeks. What M3 costs the arms is unknown until they exist.
 **Lost run.** One true run (seed 1, day 42, in two scenarios) is missed and the turns stay shifted after it: 57 % M3 in those two.
 It is the largest single error. No repair is in the code. Tried and dropped: a reservoir climb between runs (never fired, largest
 climb 3 cm, cause of the hiding not established); flip rules (four mismatches: 93.0 %, worst 39.6 %; summed evidence: 89.8 %), which fire on
-healthy or worn scenarios. The flip tests passed on hand-made runs and failed on the dev seeds.
-**Process slip, second time.** 9e76bcc was committed and sent to the night host with one test failing, because `pytest | tail` hides the
+healthy or worn scenarios. The first flip rule passed its hand-made test and failed on the dev seeds. These comparisons are not one
+change at a time: the 93.0 % version also kept called swaps in the history, and the 89.8 % version was the commit with the failing test.
+**Process slip, second time.** 9e76bcc was committed and sent to the night host with one test failing (which one was not read before moving on), because `pytest | tail` hides the
 exit code. Same cause as pass 4; that entry's "later commits were gated" did not fix the method. 9e76bcc ran on dev seeds only and its
 numbers are the 89.8 % above. Fixed in 3c1e729; gating now reads pytest's exit code, and `docs/daily-loop.md` says so.
 **Decision.** Item done with M3 under the soft target; no verdict depends on C4 alone. Amendment committed for the recent-run signature.
