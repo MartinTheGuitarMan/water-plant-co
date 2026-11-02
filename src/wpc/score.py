@@ -1,4 +1,4 @@
-"""Front-end scores against truth (docs/success-criteria.md, section 3): M1 run detection and M2 flow estimate.
+"""Front-end scores against truth (docs/success-criteria.md, section 3): M1 run detection, M2 flow estimate and M3 attribution.
 
     python -m wpc.score --sim runs/dev-sim-1 --seed 1 --out runs/dev-fe-1
     python -m wpc.score --pool runs/night/dev-fe-*
@@ -14,13 +14,14 @@ from pathlib import Path
 
 import numpy as np
 
-from wpc import frontend
+from wpc import attribute, frontend
 
 TOLERANCE_S = 300       # M1: start and stop each within ±5 min
 FROM_DAY = 14           # earliest end of a reference window; arms score from the real end of theirs
 FIT_WINDOWS = (30, 45, 60)
 REFERENCE_DAYS = (14, 21)   # section 2, arm (b): the window and its furthest extension
 REFERENCE_RUNS = 8
+SMALL_GAP = 0.02        # H3: pumps closer than this
 ESTIMATORS = ("q_whole", "q_reservoir", "q_source", "q_kink")
 
 
@@ -87,6 +88,43 @@ def score_scenario(truth: dict, runs: list[dict]) -> dict:
     return row
 
 
+def attribution_row(truth: dict, runs: list[dict]) -> dict:
+    """M3 on the detected runs that match a true run. Labels are arbitrary, so the scenario's better mapping counts."""
+    labels = {id(d): label for d, label in zip(runs, attribute.attribute(runs))}
+    pairs = match_runs(runs, [t for t in truth["runs"] if not t["open"]])
+    agree = [labels[id(d)] == t["pump"] for d, t in pairs]
+    flip = sum(agree) < len(agree) / 2
+    q0, q1 = truth["plant"]["q_design"]
+    row = {"gap": abs(q1 / q0 - 1), "n": 0, "right": 0, "early_n": 0, "early_right": 0,
+           "wrong_swapped": 0, "wrong_worn": 0, "wrong_other": 0, "swapped": 0, "swapped_found": 0}
+    for (d, t), same in zip(pairs, agree):
+        right = same != flip
+        if t["stop_s"] <= FROM_DAY * 86400:
+            row["early_n"] += 1
+            row["early_right"] += right
+            continue
+        row["n"] += 1
+        row["right"] += right
+        row["swapped"] += t["swapped"]
+        row["swapped_found"] += t["swapped"] and right
+        if not right:
+            row["wrong_swapped" if t["swapped"] else "wrong_worn" if t["d"] > 0 else "wrong_other"] += 1
+    return row
+
+
+def pool_m3(rows: list[dict]) -> dict:
+    total = {k: sum(r[k] for r in rows) for k in rows[0] if k != "gap"}
+    small = [r for r in rows if r["gap"] < SMALL_GAP]
+    large = [r for r in rows if r["gap"] >= SMALL_GAP]
+
+    def share(part: list[dict]) -> float | None:
+        return sum(r["right"] for r in part) / max(sum(r["n"] for r in part), 1) if part else None
+
+    return {**total, "m3": total["right"] / max(total["n"], 1), "m3_early": total["early_right"] / max(total["early_n"], 1),
+            "m3_small_gap": share(small), "m3_large_gap": share(large), "scenarios_small_gap": len(small),
+            "worst_scenario": min(r["right"] / max(r["n"], 1) for r in rows)}
+
+
 def pool_rows(rows: list[dict]) -> dict:
     """Totals over scenarios; M2 is the median of the absolute relative error, with its 90th percentile and the mean bias."""
     total = {k: sum(r[k] for r in rows) for k in ("true", "detected", "matched", "calm_true", "calm_matched", "accepted")}
@@ -106,8 +144,10 @@ def pool_rows(rows: list[dict]) -> dict:
     def reached(key: str, day: int) -> float:
         return float(np.mean([n >= REFERENCE_RUNS for r in rows for n in r[key][str(day)]]))
 
+    m3 = [r["m3"] for r in rows if "m3" in r]
     return {
         **total, "failed": failed,
+        "attribution": pool_m3(m3) if m3 else None,
         "m1_precision": total["matched"] / max(total["detected"], 1), "m1_recall": total["matched"] / max(total["true"], 1),
         "m1_recall_calm": total["calm_matched"] / max(total["calm_true"], 1),
         "accepted_share": total["accepted"] / max(total["detected"], 1),
@@ -124,7 +164,7 @@ def score_sim(sim: Path, fit_window: int) -> dict:
         z = np.load(folder / "levels.npz")
         truth = json.loads((folder / "truth.json").read_text())
         runs = frontend.analyse(z["reservoir_m"], z["source_m"], float(z["area_reservoir_m2"]), float(z["area_source_m2"]), fit_window)
-        rows[f"{folder.parent.name}/{folder.name}"] = score_scenario(truth, runs)
+        rows[f"{folder.parent.name}/{folder.name}"] = {**score_scenario(truth, runs), "m3": attribution_row(truth, runs)}
     return rows
 
 
