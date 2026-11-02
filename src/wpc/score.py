@@ -98,8 +98,6 @@ def attribution_row(truth: dict, runs: list[dict]) -> dict:
     seen_true, seen = {id(t) for _, t in pairs}, {id(d) for d, _ in pairs}
     row = {"lost_days": [round(t["start_s"] / 86400, 2) for t in truth["runs"] if id(t) not in seen_true and not t["open"]],
            "extra_days": [round(d["start_min"] / 1440, 2) for d in runs if id(d) not in seen],
-           "rise_days": [round(d["start_min"] / 1440, 2) for d in runs if d["idle_rise"] >= attribute.MISSED_RISE_M],
-           "largest_rise": max((d["idle_rise"] for d in runs), default=0.0),
            "gap": abs(q1 / q0 - 1), "n": 0, "right": 0, "early_n": 0, "early_right": 0,
            "wrong_swapped": 0, "wrong_worn": 0, "wrong_other": 0, "swapped": 0, "swapped_found": 0}
     for (d, t), same in zip(pairs, agree):

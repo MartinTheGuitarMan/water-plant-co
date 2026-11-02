@@ -162,15 +162,6 @@ def stretch_slope(y: np.ndarray, a: int, b: int) -> float:
     return float(np.polyfit(t - t.mean(), y[t], 1)[0])
 
 
-def idle_rise(res: np.ndarray, a: int, b: int) -> float:
-    """How far the reservoir climbed between two minutes when no pump was seen. It only falls while idle, so a climb is a missed run."""
-    y = res[a + RUN_MARGIN:b - RUN_MARGIN]
-    y = y[~np.isnan(y)]
-    if not len(y):
-        return 0.0
-    return float((y - np.minimum.accumulate(y)).max())
-
-
 def analyse(reservoir: np.ndarray, source: np.ndarray, area_res: float, area_src: float, fit_window: int = FIT_WINDOW) -> list[dict]:
     """All detected runs in time order, accepted or not. `checks` lists what failed; an empty list means accepted."""
     res, src = clean(reservoir), clean(source)
@@ -195,8 +186,6 @@ def analyse(reservoir: np.ndarray, source: np.ndarray, area_res: float, area_src
             "demand_after": -area_res * 60 * after,
             "confirmed": on.confirmed and off.confirmed,
         })
-    for last, run in zip([None, *runs], runs):
-        run["idle_rise"] = idle_rise(res, last["stop_min"], run["start_min"]) if last else 0.0
     lengths: list[int] = []
     for run in runs:
         run["checks"] = failed_checks(run, suspect, lengths)

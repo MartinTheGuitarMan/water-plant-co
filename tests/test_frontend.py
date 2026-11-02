@@ -135,10 +135,3 @@ def test_the_front_end_never_touches_the_simulator_or_truth():
     names |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     names |= {a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
     assert not {"sim", "wpc.sim", "score", "json"} & names
-
-
-def test_idle_rise_sees_a_climb_but_not_a_fall_or_a_gap():
-    falling = np.linspace(4.5, 3.0, 300)
-    assert frontend.idle_rise(falling, 0, 300) == 0.0
-    hidden = np.concatenate((np.linspace(4.5, 3.0, 100), np.full(50, np.nan), np.linspace(4.0, 3.0, 150)))
-    assert frontend.idle_rise(hidden, 0, 300) == pytest.approx(1.0)

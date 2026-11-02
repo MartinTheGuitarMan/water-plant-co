@@ -13,8 +13,7 @@ HISTORY = 6             # runs per pump behind the signature; short, so it follo
 MIN_HISTORY = 3
 SWAP_PRIOR = 0.05       # section 1.1 gives the size of it, the analysis only assumes hidden swaps are rare
 MIN_SIGMA = 1.0         # m³/h, floor for the flow noise
-MISSED_RISE_M = 0.30    # the reservoir climbed this far between two runs: one run went unseen, so its turn passed
-SLIP_RUNS = 4           # this many mismatches in a row, on both pumps' turns, means alternation lost a step
+SLIP_EVIDENCE = 6.0     # log-odds, summed run by run, that the alternation lost a step (a run nobody saw)
 UNTRUSTED = {"level", "cross", "unconfirmed"}
 
 
@@ -60,28 +59,24 @@ def attribute(runs: list[dict]) -> list[int]:
     labels: list[int] = []
     turn = 0
     swapped_last = [False, False]    # was this pump's previous turn called a swap?
-    mismatches = 0
+    slip = 0.0
     for r in runs:
-        if r["idle_rise"] >= MISSED_RISE_M:
-            turn, mismatches = 1 - turn, 0
         label = turn
         if usable(r):
             c = r["q_kink"] - slope * r["lift"]
             if min(len(history[0]), len(history[1])) >= MIN_HISTORY:
                 on_turn, other = (float(np.median(history[p])) for p in (turn, 1 - turn))
                 evidence = ((c - on_turn) ** 2 - (c - other) ** 2) / (2 * sigma ** 2)
-                if evidence > threshold:
-                    mismatches += 1
-                    # The same turn twice over is not a rare swap: that pump's flow has moved, so follow it. Only both turns
-                    # mismatching at once says the alternation itself lost a step.
-                    if mismatches >= SLIP_RUNS:
-                        turn, mismatches = 1 - turn, 0
-                        label = 1 - label
-                    elif not swapped_last[turn]:
-                        label = 1 - turn
-                else:
-                    mismatches = 0
-            history[label].append(c)
+                # Clipped at what a run sitting exactly on either pump can show, so one worn pump's turns cannot outvote the
+                # other's: wear moves one turn, a lost step moves both.
+                limit = (on_turn - other) ** 2 / (2 * sigma ** 2)
+                slip = max(0.0, slip + float(np.clip(evidence, -limit, limit)))
+                if slip >= SLIP_EVIDENCE:
+                    turn, label, slip = 1 - turn, 1 - turn, 0.0
+                elif evidence > threshold and abs(c - other) <= 3 * sigma and not swapped_last[turn]:
+                    label = 1 - turn    # the same turn twice over, or a flow off both pumps, is no swap: that pump moved, follow it
+            if label == turn:           # a run called a swap stays out, so a wrong call cannot blur the other pump's signature
+                history[label].append(c)
         swapped_last[turn] = label != turn
         labels.append(label)
         turn = 1 - turn
