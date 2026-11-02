@@ -13,6 +13,7 @@ HISTORY = 6             # runs per pump behind the signature; short, so it follo
 MIN_HISTORY = 3
 SWAP_PRIOR = 0.05       # section 1.1 gives the size of it, the analysis only assumes hidden swaps are rare
 MIN_SIGMA = 1.0         # m³/h, floor for the flow noise
+MISSED_RISE_M = 0.30    # the reservoir climbed this far between two runs: one run went unseen, so its turn passed
 SLIP_RUNS = 4           # this many mismatches in a row, on both pumps' turns, means alternation lost a step
 UNTRUSTED = {"level", "cross", "unconfirmed"}
 
@@ -61,6 +62,8 @@ def attribute(runs: list[dict]) -> list[int]:
     swapped_last = [False, False]    # was this pump's previous turn called a swap?
     mismatches = 0
     for r in runs:
+        if r["idle_rise"] >= MISSED_RISE_M:
+            turn, mismatches = 1 - turn, 0
         label = turn
         if usable(r):
             c = r["q_kink"] - slope * r["lift"]

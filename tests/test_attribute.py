@@ -11,7 +11,7 @@ def make_runs(pumps, flows, seed=0, noise=1.0, lifts=None):
     rng = np.random.default_rng(seed)
     lifts = rng.uniform(-0.5, 2.0, len(pumps)) if lifts is None else lifts
     return [{"start_min": i * HOUR, "stop_min": i * HOUR + 180, "q_kink": flows[p] + rng.normal(0, noise) - 3.0 * lifts[i],
-             "lift": float(lifts[i]), "checks": []} for i, p in enumerate(pumps)]
+             "lift": float(lifts[i]), "idle_rise": 0.0, "checks": []} for i, p in enumerate(pumps)]
 
 
 def test_plain_alternation():
@@ -39,6 +39,14 @@ def test_a_lost_step_is_recovered():
     pumps = [i % 2 for i in range(30)] + [1 - i % 2 for i in range(30)]
     labels = attribute.attribute(make_runs(pumps, (200.0, 190.0)))
     assert labels[:30] == pumps[:30] and labels[36:] == pumps[36:]
+
+
+def test_a_missed_run_keeps_the_turns_right_even_with_identical_pumps():
+    pumps = [i % 2 for i in range(40)]
+    runs = make_runs(pumps, (200.0, 200.0))
+    runs[21]["idle_rise"] = 1.2
+    del runs[20], pumps[20]
+    assert attribute.attribute(runs) == pumps
 
 
 def test_wear_through_the_other_pump_stays_on_the_worn_pump():
