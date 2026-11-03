@@ -133,3 +133,27 @@ numbers are the 89.8 % above. Fixed in 3c1e729; gating now reads pytest's exit c
 Next pass: the frozen checked reference, then arm (b). That will show what the demand check and M3 actually cost.
 
 Pass 2026-11-02: finding: attribution reaches 94.0 %, and one lost run shifts the labels for the rest of a scenario with no safe repair yet. Open ideas: 2
+
+
+## 2026-11-03: arm (b), frozen checked reference, scored on dev seeds (Pass 6 of 21)
+TLDR: Built arm (b) and its unchecked twin and scored them on dev seeds, because the arms answer the study's question; the 30 % demand check as written cuts arm (b) detection to under half.
+**Why.** First open backlog item: the frozen checked reference, then arm (b). No answer from the owner on the 30 % demand check, so it stands as written.
+**Result.** `wpc.reference`: per pump (attributed labels), accepted runs in days 1-14, extended day by day to day 21 until 8; Q_ref = q0 +
+slope × lift, the slope shared by both pumps; deficit 1 − Q̂/Q_ref on usable runs after the window; an alarm episode while the median of
+the pump's last N deficits is over T. (b-unchecked) takes every run with a flow and a lift in the window. `wpc.armscore` scores M4, M5 and
+M6 over T ∈ {3, 4, 5, 6 %} × N ∈ {3, 5, 9}. 88 tests green on the day host at 9653251. Dev seeds 1-5 on the night host (real runner, mode
+fallback, about 100 s today, inside the window; the pool also ran there); no locked seed used. 30 degraded runs, 5 per condition.
+At T = 5 %, N = 5: arm (b) has a reference for 53 % of pumps; detection 2/5 at D 20 % fast, 1/5 at D 20 % slow, 2/5 and 4/5 at D 10 %;
+false alarms 0.06 per pump-month; 13 of 30 detected, and 15 of the 17 misses are a worn pump with no reference. (b-unchecked), same
+setting: every pump has a reference at day 14; detection 5/5 in all four D ≥ 10 % conditions, median delay 2.7 and 6.7 days at D 20 %,
+3.6 and 8.9 at D 10 %; false alarms 0.09 per pump-month; right pump 100 %. M6 (b) 16 against (b-unchecked) 17 at that setting.
+**Read honestly.** The 30 % demand check, not the method, decides arm (b): its misses are almost all pumps it never gave a reference,
+which the 2026-11-01 count predicted (43 % without one). With the check off in the window, the same deficit and alarm meet C1's numbers
+on dev seeds, but 5 runs per condition give Wilson intervals of about 0.57-1 for 5/5, the grid was chosen and read on the same seeds, and
+twins share their first weeks. C3 as worded counts misses, so a check that withholds references scores worse than no check (16 vs 17
+here, 65 vs 79 at 3 %/3): it cannot pass while the demand check removes half the references. Runs that failed only the demand check still
+count after the window (arm choice). Label mapping to true pumps uses truth, in the scorer only. Arms (a) and (c) do not exist yet.
+**Decision.** Item done for (b). No threshold touched; the demand check stands until the owner answers, and is now the main question.
+Next pass: arm (c), then arm (a), then the freeze amendment (primary arm and alarm settings) on dev seeds.
+
+Pass 2026-11-03: finding: as pre-registered, arm (b) detects 13 of 30 dev wear runs because the 30 % demand check leaves 47 % of pumps without a reference; without the check in the window it detects every D ≥ 10 % run at 0.09 false alarms per pump-month. Open ideas: 2
