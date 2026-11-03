@@ -247,7 +247,7 @@ def test_the_run_writes_levels_the_analysis_may_see_and_keeps_truth_apart(tmp_pa
 
 def test_the_default_queue_holds_every_dev_seed_and_no_locked_one():
     items = parse_queue(open("config/default-queue.txt").read())
-    for module in ("wpc.sim", "wpc.score"):
+    for module in ("wpc.sim", "wpc.score", "wpc.armscore"):
         assert sorted(i.seed for i in items if i.module == module) == [1, 2, 3, 4, 5]
-    assert {i.module for i in items} == {"wpc.sim", "wpc.score"}
-    assert [i.module for i in items if i.seed == 1] == ["wpc.sim", "wpc.score"]   # levels exist before they are scored
+    assert {i.module for i in items} == {"wpc.sim", "wpc.score", "wpc.armscore"}
+    assert [i.module for i in items if i.seed == 1] == ["wpc.sim", "wpc.score", "wpc.armscore"]   # levels exist before they are scored
