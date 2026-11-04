@@ -76,3 +76,17 @@ def test_an_episode_ends_when_the_median_drops():
     episodes = reference.alarms(series, threshold=0.05, persist=3)
     assert [e["start_min"] for e in episodes] == [6, 16]
     assert [e["stop_min"] for e in episodes] == [10, 19]
+
+
+def test_pump_vs_pump_names_the_worn_pump_and_ignores_a_shift_on_both():
+    runs, labels = make_runs(wear=(1, 30, 0.10))
+    ref = reference.build(runs, labels)
+    episodes = reference.relative_alarms(reference.deficits(runs, labels, ref))
+    assert len(episodes) == 1 and episodes[0]["label"] == 1
+    runs, labels = make_runs()
+    for r in runs:
+        if r["start_min"] >= 30 * DAY:
+            r["q_kink"] *= 0.9          # a leak or demand growth moving both pumps alike
+    ref = reference.build(runs, labels)
+    series = reference.deficits(runs, labels, ref)
+    assert reference.alarms(series) and reference.relative_alarms(series) == []

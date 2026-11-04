@@ -75,3 +75,30 @@ def alarms(series: list[tuple[int, int, float]], threshold: float = THRESHOLD, p
         elif lab in open_:
             del open_[lab]
     return episodes
+
+
+def relative_alarms(series: list[tuple[int, int, float]], threshold: float = THRESHOLD, persist: int = PERSIST) -> list[dict]:
+    """Arm (c), pump vs pump: the median of each pump's latest `persist` deficits against the other pump's.
+
+    The alarm names the pump whose share fell: its median deficit is over the other's by more than the threshold. Both pumps need
+    `persist` deficits first, and it is read only when the pumps have equally many runs. A shift that hits both pumps alike (a leak, demand growth) cancels in the difference.
+    """
+    recent: dict = {0: [], 1: []}
+    count = {0: 0, 1: 0}
+    open_: dict = {}
+    episodes = []
+    for lab, minute, d in series:
+        recent[lab] = (recent[lab] + [d])[-persist:]
+        count[lab] += 1
+        if len(recent[0]) < persist or len(recent[1]) < persist or count[lab] > count[1 - lab]:
+            continue  # compare only when the pumps have equally many runs, so a shift one pump meets first is not read as a gap
+        gap = float(np.median(recent[0])) - float(np.median(recent[1]))
+        for p, on in ((0, gap > threshold), (1, -gap > threshold)):
+            if on and p not in open_:
+                open_[p] = {"label": p, "start_min": minute, "stop_min": minute}
+                episodes.append(open_[p])
+            elif on:
+                open_[p]["stop_min"] = minute
+            elif p in open_:
+                del open_[p]
+    return episodes

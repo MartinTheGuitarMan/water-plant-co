@@ -3,7 +3,7 @@
     python -m wpc.armscore --sim runs/dev-sim-1 --seed 1 --out runs/dev-arms-1
     python -m wpc.armscore --pool runs/night/dev-arms-*
 
-Arms (b) and (b-unchecked), over a small grid of alarm parameters: dev seeds only, to choose the values the freeze amendment fixes.
+Arms (b), (b-unchecked) and (c), over a small grid of alarm parameters: dev seeds only, to choose the values the freeze amendment fixes.
 Levels go through wpc.frontend, wpc.attribute and wpc.reference; truth stays here.
 """
 import argparse
@@ -19,7 +19,8 @@ from wpc import attribute, frontend, reference, score
 DAYS = 63
 THRESHOLDS = (0.03, 0.04, 0.05, 0.06)
 PERSISTS = (3, 5, 9)
-ARMS = {"b": True, "b_unchecked": False}
+ARMS = {"b": True, "b_unchecked": False, "c": True}
+ALARMS = {"b": reference.alarms, "b_unchecked": reference.alarms, "c": reference.relative_alarms}
 
 
 def label_map(truth: dict, runs: list[dict], labels: list[int]) -> dict:
@@ -66,7 +67,7 @@ def score_pair(folder: Path) -> dict:
             rows[arm] = {"reference": {str(pumps[lab]): f for lab, f in ref.items()}}
             for th in THRESHOLDS:
                 for n in PERSISTS:
-                    rows[arm][f"{th}/{n}"] = judge(truth, ref, reference.alarms(series, th, n), pumps, kind == "degraded")
+                    rows[arm][f"{th}/{n}"] = judge(truth, ref, ALARMS[arm](series, th, n), pumps, kind == "degraded")
         out[kind] = {"d": truth["condition"]["d"], "ramp": truth["condition"]["ramp_days"], "forced_fault": truth["forced_fault"],
                      "leak": truth["demand"]["leak"]["on"], "growth": truth["demand"]["growth"]["on"], "arms": rows}
     return out
