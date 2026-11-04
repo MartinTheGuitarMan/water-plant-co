@@ -157,3 +157,21 @@ count after the window (arm choice). Label mapping to true pumps uses truth, in 
 Next pass: arm (c), then arm (a), then the freeze amendment (primary arm and alarm settings) on dev seeds.
 
 Pass 2026-11-03: finding: as pre-registered, arm (b) detects 13 of 30 dev wear runs because the 30 % demand check leaves 47 % of pumps without a reference; without the check in the window it detects every D ≥ 10 % run at 0.09 false alarms per pump-month. Open ideas: 2
+
+
+## 2026-11-04: arm (c), pump vs pump, scored on dev seeds (Pass 7 of 21)
+TLDR: Built arm (c) and scored it on dev seeds, because it is the next open arm; it has almost no false alarms but detects fewer wear runs than arm (b), as the demand check still starves it of references.
+**Why.** First open backlog item: arm (c), then arm (a), then the freeze amendment. No missed passes. No answer from the owner on the 30 % demand check, so it stands.
+**Result.** `reference.relative_alarms`: the median of each pump's last N lift-corrected deficits against the other pump's; the alarm names the pump
+whose deficit is over the other's by more than T. Read only when both pumps have equally many runs after their windows (the first version raised a
+one-run false alarm when a shift hit the pump that runs first; the test caught it). Same checked reference as arm (b). 89 tests green on the day host at e14c705.
+Dev seeds 1-5 on the night host, fallback queue, about 20 s, daytime; no locked seed used. At T = 5 %, N = 5: (c) detects 8/30 (b: 13/30),
+0.01 false alarms per pump-month (b: 0.06), 0 false alarms in scenarios with a leak or growth (b: 2), right pump 100 %, M6 14 (b: 16). At T = 3 %, N = 5:
+(c) 10/30, 0.17 per pump-month, 1 with leak or growth; (b) 15/30, 0.56, 22.
+**Read honestly.** The difference between pumps cancels what hits both (leak, growth), which is why (c) is quiet; the same cancelling costs it
+detection, since it only fires when the worn pump is also checked against a healthy one with a reference. Both pumps need a reference, so (c) inherits the demand-check
+problem twice (53 % per pump, so fewer pairs). H5 (fewer false alarms, similar detection) holds for false alarms and fails for detection on these 5 seeds.
+Per-condition counts are 5 runs; the grid is read on the seeds it was chosen on. (c) was run only with the checked reference; (c) on the unchecked reference is not run.
+**Decision.** Item done. No threshold touched. Next pass: arm (a), then the freeze amendment (primary arm and settings) on dev seeds. Whether (c) should use a reference built without the demand check is part of that amendment's question.
+
+Pass 2026-11-04: finding: arm (c) is nearly silent on healthy and leak/growth scenarios (0.01 false alarms per pump-month) but detects 8 of 30 dev wear runs against arm (b)'s 13. Open ideas: 2
