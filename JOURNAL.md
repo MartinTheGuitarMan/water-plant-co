@@ -175,3 +175,22 @@ Per-condition counts are 5 runs; the grid is read on the seeds it was chosen on.
 **Decision.** Item done. No threshold touched. Next pass: arm (a), then the freeze amendment (primary arm and settings) on dev seeds. Whether (c) should use a reference built without the demand check is part of that amendment's question.
 
 Pass 2026-11-04: finding: arm (c) is nearly silent on healthy and leak/growth scenarios (0.01 false alarms per pump-month) but detects 8 of 30 dev wear runs against arm (b)'s 13. Open ideas: 2
+
+
+## 2026-11-05: arm (a), online-adaptive fill time, scored on dev seeds (Pass 8 of 21)
+TLDR: Built arm (a) and scored it on dev seeds, because it is the next open arm; fill time follows demand, so the arm either alarms all the time or sees wear no better than noise.
+**Why.** First open backlog item: arm (a), then the freeze amendment. No missed passes. No answer from the owner on the 30 % demand check, so it stands.
+**Result.** `wpc.adaptive`: per two-tank-confirmed run, fill time (stop minus start) over an EWMA baseline taken before the run (alpha 0.03 or 0.1);
+alarm when the median of the latest N deviations is over T; plant-level, no attribution, no checks, scored from day 14 over 2 pumps' time.
+`armscore.judge_plant` scores it (any alarm after onset detects). 93 tests green on the day host. Dev seeds 1-5 on the night host (fallback queue, about 5 s a seed,
+daytime, twice: the grid was widened after the first look); no locked seed used. At alpha 0.1, N = 9: T = 15 %: 1.73 false alarms per pump-month, detection 5/5 in every condition;
+T = 25 %: 0.19 false per pump-month, 36 false alarms in leak or growth scenarios, detection 0.4-0.8 per condition, D 5 % about as often as D 20 %, median delays 4-31 days;
+T = 40 %: 0.00 false, detection 0 (N = 9) or 0.2-0.4 (N = 5).
+**Read honestly.** Fill time moves with demand, so no setting gives low false alarms and wear detection together: where it detects, it detects D 5 % as well as D 20 %, so it is
+reacting to demand and leaks, not to wear. H6's two parts (< 40 % of slow 10 % ramps, > 1 false alarm per pump-month with leak or growth) are met at different settings, never at the
+same one, so H6 is not cleanly shown either way on these seeds; it was designed as a trap and the trap is real, but a plant-level "any alarm after onset" rule flatters it when it
+alarms constantly. For C2 the fair comparison is a setting with false alarms near the primary arm's (about 0.2 per pump-month): arm (a) 0.4-0.8 detection against arm (b-unchecked)
+5/5, so the 20-point gap holds on dev seeds; with arm (b) as written (the demand check) the gap does not. 5 runs per condition, grid read on the seeds it was chosen on.
+**Decision.** Item done. No threshold touched. Next pass: the freeze amendment (primary arm, alarm settings, and the demand-check question for (b) and (c)) on dev seeds.
+
+Pass 2026-11-05: finding: arm (a) cannot separate wear from demand: its alarms are either constant (>1.7 false per pump-month) or, at 25 %, weakly tied to wear size (D 5 % detected about as often as D 20 %). Open ideas: 1
