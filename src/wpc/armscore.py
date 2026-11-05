@@ -14,12 +14,14 @@ from pathlib import Path
 
 import numpy as np
 
-from wpc import attribute, frontend, reference, score
+from wpc import adaptive, attribute, frontend, reference, score
 
 DAYS = 63
 THRESHOLDS = (0.03, 0.04, 0.05, 0.06)
 PERSISTS = (3, 5, 9)
 ARMS = {"b": True, "b_unchecked": False, "c": True}
+A_THRESHOLDS = (0.05, 0.08, 0.10, 0.15)   # arm (a): fill time over its baseline
+A_ALPHAS = (0.03, 0.10)
 ALARMS = {"b": reference.alarms, "b_unchecked": reference.alarms, "c": reference.relative_alarms}
 
 
@@ -51,6 +53,17 @@ def judge(truth: dict, ref: dict, episodes: list[dict], pumps: dict, degraded: b
     return row
 
 
+def judge_plant(truth: dict, episodes: list[dict], degraded: bool, first_day: int = adaptive.START_DAY) -> dict:
+    """Arm (a): plant-level alarms, scored over both pumps from day `first_day`. Any alarm after onset detects; any other is false."""
+    onset = truth["wear"]["onset_day"]
+    days = [e["start_min"] / 1440 for e in episodes]
+    row = {"months": 2 * (DAYS - first_day) / 30, "false": sum(not degraded or d < onset for d in days), "no_reference": 0}
+    if degraded:
+        hits = [d for d in days if d >= onset]
+        row.update(detected=bool(hits), delay=min(hits) - onset if hits else None, first_right=None, worn_has_reference=True)
+    return row
+
+
 def score_pair(folder: Path) -> dict:
     """Both runs of one condition: degraded and twin, every arm and grid point."""
     out = {}
@@ -68,6 +81,12 @@ def score_pair(folder: Path) -> dict:
             for th in THRESHOLDS:
                 for n in PERSISTS:
                     rows[arm][f"{th}/{n}"] = judge(truth, ref, ALARMS[arm](series, th, n), pumps, kind == "degraded")
+        rows["a"] = {"reference": {}}
+        for alpha in A_ALPHAS:
+            series = adaptive.fill_series(runs, alpha)
+            for th in A_THRESHOLDS:
+                for n in PERSISTS:
+                    rows["a"][f"{th}/{n}/{alpha}"] = judge_plant(truth, adaptive.alarms(series, th, n), kind == "degraded")
         out[kind] = {"d": truth["condition"]["d"], "ramp": truth["condition"]["ramp_days"], "forced_fault": truth["forced_fault"],
                      "leak": truth["demand"]["leak"]["on"], "growth": truth["demand"]["growth"]["on"], "arms": rows}
     return out
@@ -84,7 +103,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
 def pool(pairs: list[dict]) -> dict:
     """Per arm and grid point: detection and median delay per condition, false alarms per pump-month, right pump, M6."""
     out: dict = {}
-    for arm in ARMS:
+    for arm in (*ARMS, "a"):
         for key in pairs[0]["degraded"]["arms"][arm]:
             if key == "reference":
                 continue

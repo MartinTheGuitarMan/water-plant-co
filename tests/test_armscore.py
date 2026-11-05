@@ -37,3 +37,11 @@ def test_wilson_interval():
     assert armscore.wilson(0, 0) is None
     lo, hi = armscore.wilson(9, 10)
     assert lo == pytest.approx(0.596, abs=1e-3) and hi == pytest.approx(0.982, abs=1e-3)
+
+
+def test_plant_level_judge_counts_any_alarm_after_onset_and_scores_both_pumps():
+    eps = [{"label": None, "start_min": 20 * DAY, "stop_min": 20 * DAY}, {"label": None, "start_min": 35 * DAY, "stop_min": 35 * DAY}]
+    row = armscore.judge_plant(truth(onset=30.0), eps, degraded=True)
+    assert row["detected"] and row["delay"] == pytest.approx(5.0) and row["false"] == 1
+    assert row["months"] == pytest.approx(2 * 49 / 30) and row["first_right"] is None
+    assert armscore.judge_plant(truth(), eps, degraded=False)["false"] == 2
