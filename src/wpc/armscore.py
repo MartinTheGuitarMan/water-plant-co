@@ -20,7 +20,7 @@ DAYS = 63
 THRESHOLDS = (0.03, 0.04, 0.05, 0.06)
 PERSISTS = (3, 5, 9)
 ARMS = {"b": True, "b_unchecked": False, "c": True}
-A_THRESHOLDS = (0.05, 0.08, 0.10, 0.15)   # arm (a): fill time over its baseline
+A_THRESHOLDS = (0.05, 0.10, 0.15, 0.25, 0.40)   # arm (a): fill time over its baseline
 A_ALPHAS = (0.03, 0.10)
 ALARMS = {"b": reference.alarms, "b_unchecked": reference.alarms, "c": reference.relative_alarms}
 
