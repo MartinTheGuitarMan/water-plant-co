@@ -177,3 +177,19 @@ signature would also misread wear as swaps, because a worn pump's flow moves awa
 seeds 1-5, label repairs (both tried) lowered M3 from 94.0 % to 93.0 % and 89.8 %, and the worst scenario to 39.6 %.
 **Not changed.** No threshold, pass rule, verdict wording, hypothesis or seed; the M3 target stays 95 %. No locked seed was run or read.
 Arm parameters stay tunable until the freeze amendment.
+
+### 2026-11-06: freeze of arm parameters and the primary arm (section 2, last paragraph)
+**Change.** Frozen before any locked seed is run, chosen on dev seeds 1-5 only:
+- **Primary arm: (b)**, the frozen checked reference as written (the 30 % demand check in step 5 stays). Alarm: the median of the pump's last **N = 5**
+  lift-corrected deficits is over **T = 5 %**; the reference window, its extension and the Q_ref fit stay as in section 2.
+- **Arm (c):** same checked reference, N = 5, T = 5 % (deficit of one pump over the other's), read only when both pumps have equally many runs.
+- **Arm (a):** EWMA rate alpha = 0.1, N = 9 latest fill-time deviations, T = 25 %, scored from day 14, plant level. This is the setting whose false alarms
+  (0.19 per pump-month) are nearest the primary arm's allowance, so C2 compares like with like.
+- **(b-unchecked):** the same N = 5, T = 5 %, run checks off in the reference window only. It is a secondary arm for C3 and for reporting; it never replaces the primary arm.
+**Reason.** On dev seeds (30 wear runs, 60 scenarios): (b) at 5 %/5 has 0.06 false alarms per pump-month, 100 % right pump and 13/30 detections (the lower 4 %/5
+gives 0.34 false and no more detections, since 15 of the 17 misses are pumps with no reference); (c) is quieter but detects 8/30, so it is not primary (H5 holds for
+false alarms, not for detection). Arm (a) has no setting that is both quiet and tied to wear size (journal 2026-11-05).
+**Read in advance.** With the demand check as written, (b) will probably not reach C1's D = 20 % detection of 90 %; the expected verdict is "not shown", with
+(b-unchecked) reported next to it. The owner's question on the demand check is open; if it is answered before the verdict step, a separate dated amendment
+follows, before any locked seed is run.
+**Not changed.** No pass-rule threshold, verdict wording, hypothesis, seed or the demand check. No locked seed was run or read.
