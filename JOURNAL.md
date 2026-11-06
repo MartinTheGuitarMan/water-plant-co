@@ -194,3 +194,13 @@ alarms constantly. For C2 the fair comparison is a setting with false alarms nea
 **Decision.** Item done. No threshold touched. Next pass: the freeze amendment (primary arm, alarm settings, and the demand-check question for (b) and (c)) on dev seeds.
 
 Pass 2026-11-05: finding: arm (a) cannot separate wear from demand: its alarms are either constant (>1.7 false per pump-month) or, at 25 %, weakly tied to wear size (D 5 % detected about as often as D 20 %). Open ideas: 1
+
+
+## 2026-11-06: freeze amendment (Pass 9 of 21)
+TLDR: Froze the arm settings and named arm (b) primary on dev-seed numbers, because the verdict step needs fixed settings before any locked seed; no pass rule changed.
+**Why.** First open backlog item: the freeze amendment. No missed passes. No answer from the owner on the 30 % demand check, so it stands as written.
+**Result.** Amendment 2026-11-06 in `docs/success-criteria.md` (commit 01ca5de): primary (b), T = 5 %, N = 5; (c) T 5 %, N 5; (a) alpha 0.1, N 9, T 25 %; (b-unchecked) same as (b). Read from the existing dev pool; no new run, no code, no locked seed.
+**Read honestly.** With the demand check as written, (b) detects 13/30 on dev seeds; C1's D = 20 % bar of 90 % is out of reach, so "not shown" is the likely verdict. This is stated in the amendment in advance. The settings were read on the seeds they were chosen on.
+**Decision.** Item done. Next pass: the verdict step (locked seeds once, `reports/verdict-study1.md`, README answer), unless the owner answers the demand-check question first, which needs its own amendment before.
+
+Pass 2026-11-06: finding: freeze set; arm (b) primary at 5 %/5, expected to end "not shown" unless the demand check changes. Open ideas: 1
