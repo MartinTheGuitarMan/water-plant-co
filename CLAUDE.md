@@ -1,7 +1,7 @@
 # water-plant-co
 
 Simulated, pre-registered experiments on Water Plant Co, a fictional water utility. First study: virtual pump sensors (can tank
-levels alone detect pump degradation at a remote plant?). The follow-up to skylink-station; same method. Status: study 1 pre-registered (2026-10-29), night-host plumbing, simulator, level-only front end, pump attribution and arms (a), (b) and (c) built, arms frozen 2026-11-06, verdict next.
+levels alone detect pump degradation at a remote plant?). The follow-up to skylink-station; same method. Status: study 1 pre-registered (2026-10-29), night-host plumbing, simulator, level-only front end, pump attribution and arms (a), (b) and (c) built, arms frozen 2026-11-06, verdict 2026-11-07: not shown (see README).
 It runs like Skylink: one autonomous daily pass (scheduled on the day host) that runs the compute on the **night host**, in daytime
 outside Skylink's night window, following `docs/daily-loop.md`; **offline** (local simulation and analysis, local models only, no
 cloud, no internet). Never compute on the day host.

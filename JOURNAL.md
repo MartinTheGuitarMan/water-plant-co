@@ -204,3 +204,17 @@ TLDR: Froze the arm settings and named arm (b) primary on dev-seed numbers, beca
 **Decision.** Item done. Next pass: the verdict step (locked seeds once, `reports/verdict-study1.md`, README answer), unless the owner answers the demand-check question first, which needs its own amendment before.
 
 Pass 2026-11-06: finding: freeze set; arm (b) primary at 5 %/5, expected to end "not shown" unless the demand check changes. Open ideas: 1
+
+
+## 2026-11-07: verdict on the locked seeds (Pass 10 of 21)
+TLDR: Ran the pre-registered pass rule once on locked seeds 101-115 and wrote the verdict, because the arms were frozen on 2026-11-06; the answer is "not shown".
+**Why.** First open backlog item: the verdict. No missed passes. No answer from the owner on the 30 % demand check, so it stood as written and no amendment was made.
+**LOCKED RUN LOG.** 2026-11-07 09:09 on the night host, commit c25287a, queue `lock-sim-101..115`, `lock-fe-101..115`, `lock-arms-101..115`, all 45 items ok, about 4 minutes of compute, daytime, no Skylink job. Each locked seed was run once; nothing re-run, nothing tuned. Code: `wpc.verdict` (commit 64978c0, tested on hand-made rows and smoke-run on dev seeds before the locked run).
+**Result.** `reports/verdict-study1.md`. Primary arm (b), 5 %/5: D 20 % detection 19/30 = 63 % (bar 90 %), median delay 2.7 d (bar 7); D 10 % 14/30 = 47 % (bar 70 %), 8.0 d (bar 14); false alarms 0.01 per pump-month (bar 0.5), right pump 100 % (bar 90 %). C1 fails on both detection rates: verdict "not shown" (not "no": other arms exceed 50 % at D 20 %).
+C2 fails: slow ramps D >= 10 %, (b) beats (a) by 17 points (bar 20). C3 fails: M6 27 for (b) against 14 for (b-unchecked). C4: M1 100 %/100 %, M2 1.1 %, M3 95 % (target 98 % for M1 met; M3 target 95 % met).
+Secondary arms: (b-unchecked) 100 % at D 20 % and D 10 %, 60 % at 5 %, 0.02 false per pump-month; (c) 27 % and 23 %; (a) 43 % and 37 %, 0.13 false.
+**Read honestly.** The method works and the check is what fails: with the demand check as written the reference starves half the pumps, and every miss is a pump with no reference. Without the check the same method gets 100 % on 60 runs, which the dev seeds (5/5) predicted, now on seeds that were never tuned. C3 fails the other way round from its intent: the check withholds references, so it scores worse than no check. The verdict wording stays "not shown" because the pre-registered primary arm is (b) with the check. A follow-up study with the demand check relaxed or replaced would need its own pre-registration and the owner's go.
+**Decision.** Verdict written, README states the answer. No threshold, rule or hypothesis changed. Next pass: confirm `no finding` to close the definition of done, then stop.
+
+Pass 2026-11-07: finding: verdict "not shown" on locked seeds: arm (b) detects 63 % of 20 % wear and 47 % of 10 % wear (bars 90 and 70) because the 30 % demand check starves the reference; without the check, 100 %. Open ideas: 0
+

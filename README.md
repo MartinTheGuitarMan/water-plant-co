@@ -5,8 +5,10 @@ How much can it learn about its own equipment from the data it already has?**
 
 The experiments here study one company. The first method is **virtual pump sensors**: can the tanks tell us how the pumps are doing?
 
-Status: **pre-registered, not built** (2026-10-29). Criteria, arms and seeds are fixed in
-[`docs/success-criteria.md`](docs/success-criteria.md); no code or numbers yet.
+Status: **study 1 answered, 2026-11-07: not shown.** On the 15 locked seeds the primary arm detects 63 % of 20 % wear and 47 % of 10 % wear
+(bars 90 % and 70 %), with 0.01 false alarms per pump-month and the right pump every time. The same method without the 30 % demand check on the
+reference detects every 20 % and 10 % run (100 %), so levels alone can see pump wear when the reference is not starved; as pre-registered,
+that is a finding next to the verdict, not the verdict. Numbers: [`reports/verdict-study1.md`](reports/verdict-study1.md). Criteria, arms and seeds: [`docs/success-criteria.md`](docs/success-criteria.md).
 
 ## The company and the plant
 
