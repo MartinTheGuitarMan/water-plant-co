@@ -1,2 +1,47 @@
 # Work a daily pass queues for the night host. <run-id> <seed> <wpc.module> [args]   (# comments ok)
 # wpc.night runs it at the next start; a locked seed is refused here until the verdict step.
+lock-sim-101 101 wpc.sim
+lock-sim-102 102 wpc.sim
+lock-sim-103 103 wpc.sim
+lock-sim-104 104 wpc.sim
+lock-sim-105 105 wpc.sim
+lock-sim-106 106 wpc.sim
+lock-sim-107 107 wpc.sim
+lock-sim-108 108 wpc.sim
+lock-sim-109 109 wpc.sim
+lock-sim-110 110 wpc.sim
+lock-sim-111 111 wpc.sim
+lock-sim-112 112 wpc.sim
+lock-sim-113 113 wpc.sim
+lock-sim-114 114 wpc.sim
+lock-sim-115 115 wpc.sim
+lock-fe-101 101 wpc.score --sim runs/lock-sim-101
+lock-fe-102 102 wpc.score --sim runs/lock-sim-102
+lock-fe-103 103 wpc.score --sim runs/lock-sim-103
+lock-fe-104 104 wpc.score --sim runs/lock-sim-104
+lock-fe-105 105 wpc.score --sim runs/lock-sim-105
+lock-fe-106 106 wpc.score --sim runs/lock-sim-106
+lock-fe-107 107 wpc.score --sim runs/lock-sim-107
+lock-fe-108 108 wpc.score --sim runs/lock-sim-108
+lock-fe-109 109 wpc.score --sim runs/lock-sim-109
+lock-fe-110 110 wpc.score --sim runs/lock-sim-110
+lock-fe-111 111 wpc.score --sim runs/lock-sim-111
+lock-fe-112 112 wpc.score --sim runs/lock-sim-112
+lock-fe-113 113 wpc.score --sim runs/lock-sim-113
+lock-fe-114 114 wpc.score --sim runs/lock-sim-114
+lock-fe-115 115 wpc.score --sim runs/lock-sim-115
+lock-arms-101 101 wpc.armscore --sim runs/lock-sim-101
+lock-arms-102 102 wpc.armscore --sim runs/lock-sim-102
+lock-arms-103 103 wpc.armscore --sim runs/lock-sim-103
+lock-arms-104 104 wpc.armscore --sim runs/lock-sim-104
+lock-arms-105 105 wpc.armscore --sim runs/lock-sim-105
+lock-arms-106 106 wpc.armscore --sim runs/lock-sim-106
+lock-arms-107 107 wpc.armscore --sim runs/lock-sim-107
+lock-arms-108 108 wpc.armscore --sim runs/lock-sim-108
+lock-arms-109 109 wpc.armscore --sim runs/lock-sim-109
+lock-arms-110 110 wpc.armscore --sim runs/lock-sim-110
+lock-arms-111 111 wpc.armscore --sim runs/lock-sim-111
+lock-arms-112 112 wpc.armscore --sim runs/lock-sim-112
+lock-arms-113 113 wpc.armscore --sim runs/lock-sim-113
+lock-arms-114 114 wpc.armscore --sim runs/lock-sim-114
+lock-arms-115 115 wpc.armscore --sim runs/lock-sim-115
