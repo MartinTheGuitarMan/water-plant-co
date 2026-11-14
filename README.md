@@ -10,6 +10,12 @@ Status: **study 1 answered, 2026-11-07: not shown.** On the 15 locked seeds the 
 reference detects every 20 % and 10 % run (100 %), so levels alone can see pump wear when the reference is not starved; as pre-registered,
 that is a finding next to the verdict, not the verdict. Numbers: [`reports/verdict-study1.md`](reports/verdict-study1.md). Criteria, arms and seeds: [`docs/success-criteria.md`](docs/success-criteria.md).
 
+Study 1b answered, 2026-11-14: **Yes with a light check.** A new study on 30 new locked seeds changed one thing: the reference check screens sensor faults only
+and no longer rejects runs because demand moved. The primary arm (b-light) detects 100 % of 20 % wear and 100 % of 10 % wear (bars 90 % and 70 %),
+65 % of 5 % wear, with 0.03 false alarms per pump-month and the right pump every time, and every pump got a reference (the full check: 54 %, and 52 % and 47 % detected).
+The demand check was the cause (C5 supported, 48 points). This does not overturn study 1's verdict, which stays "not shown, as registered". Numbers:
+[`reports/verdict-study1b.md`](reports/verdict-study1b.md). Criteria: [`docs/success-criteria-1b.md`](docs/success-criteria-1b.md).
+
 ## The company and the plant
 
 **Water Plant Co** is a fictional water utility. It runs treatment plants and pump stations spread over a large rural area, most of
