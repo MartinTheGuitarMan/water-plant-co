@@ -218,3 +218,11 @@ Secondary arms: (b-unchecked) 100 % at D 20 % and D 10 %, 60 % at 5 %, 0.02 fals
 
 Pass 2026-11-07: finding: verdict "not shown" on locked seeds: arm (b) detects 63 % of 20 % wear and 47 % of 10 % wear (bars 90 and 70) because the 30 % demand check starves the reference; without the check, 100 %. Open ideas: 0
 
+
+
+## 2026-11-14: study 1b pre-registration drafted (owner session, no pass)
+TLDR: Drafted the pre-registration of follow-up study 1b (light reference check, new seeds), because the owner disliked study 1's ambiguous result and said to draft it; nothing is run and nothing is approved.
+**Why.** Study 1's verdict is "not shown": the 30 % demand check starved half the pumps of a reference, while the unchecked arm found 100 %. The unchecked arm was not the registered primary, so it cannot be claimed; a new study with its own criteria and new seeds can test the light check.
+**Result.** `docs/success-criteria-1b.md` on branch `study-1b` (not merged, no push): one change (the check keeps level sanity, two-tank confirmation and the 15 % flow cross-check; drops the 30 % demand band and the length range), arms b-light (primary), b and b-unchecked (reference), study 1's bars unchanged, kill rule, C5 for the causal claim, predictions with numbers, dev seeds 21-25, locked seeds 201-230 (30), one locked run.
+**Read honestly.** The dev evidence is a bound from existing counts (the light check admits at least 85 % of runs; 764 + 403 + 264 failures of 9660), not a measure. The idea came from study 1's locked results, which is why none of its seeds may count. No simulation, scoring or seed was run or read; study 1's verdict is unchanged.
+**Decision.** Waiting for the owner's approval and answers to the 3 open questions in section 9. Nothing built until then.
