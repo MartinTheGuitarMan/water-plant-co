@@ -14,13 +14,22 @@ THRESHOLD = 0.05        # deficit 1 - Q/Q_ref(lift) that counts
 PERSIST = 5             # the median of this many of the pump's latest runs must be over the threshold
 
 
-def in_reference(run: dict, checked: bool) -> bool:
-    """Accepted (every check passed) for arm (b); for (b-unchecked) any run with a flow and a lift."""
+LIGHT_CHECKS = frozenset({"level", "unconfirmed", "cross"})   # study 1b, section 2.2: sensor-fault screens only
+
+
+def in_reference(run: dict, checked: bool | str) -> bool:
+    """Accepted for the reference window.
+
+    checked=True: every check passed, arm (b). checked="light": level sanity, two-tank confirmation and flow cross-check only, arm
+    (b-light) of study 1b; the demand band and the length range are not read. checked=False: any run with a flow and a lift, (b-unchecked).
+    """
     has_numbers = not np.isnan([run["q_kink"], run["lift"]]).any()
+    if checked == "light":
+        return has_numbers and not LIGHT_CHECKS.intersection(run["checks"])
     return has_numbers and (not run["checks"] if checked else True)
 
 
-def build(runs: list[dict], labels: list[int], checked: bool = True) -> dict:
+def build(runs: list[dict], labels: list[int], checked: bool | str = True) -> dict:
     """Per label: the day the window closed and the fit Q_ref = q0 + slope × lift, or None for a pump with no reference.
 
     The slope is shared by both pumps (each pump's mean taken out first), because one pump's runs in a window span little lift.

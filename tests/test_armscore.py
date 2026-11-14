@@ -1,4 +1,7 @@
 """M4, M5 and M6 bookkeeping on hand-made truth and alarm episodes."""
+import json
+from pathlib import Path
+
 import pytest
 
 from wpc import armscore
@@ -45,3 +48,38 @@ def test_plant_level_judge_counts_any_alarm_after_onset_and_scores_both_pumps():
     assert row["detected"] and row["delay"] == pytest.approx(5.0) and row["false"] == 1
     assert row["months"] == pytest.approx(2 * 49 / 30) and row["first_right"] is None
     assert armscore.judge_plant(truth(), eps, degraded=False)["false"] == 2
+
+
+def test_b_light_is_an_arm_with_its_own_reference_check():
+    assert armscore.ARMS["b_light"] == "light" and armscore.ALARMS["b_light"] is not None
+    assert armscore.ARMS["b"] is True and armscore.ARMS["b_unchecked"] is False and armscore.ARMS["c"] is True
+
+
+STUDY1_DIR = Path(__file__).resolve().parents[1] / "runs" / "night"
+
+
+def same(a, b) -> bool:
+    """Equal, floats to 1e-9 relative."""
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, float) and isinstance(b, float):
+        return a == pytest.approx(b, rel=1e-9, abs=1e-12)
+    return a == b
+
+
+@pytest.mark.skipif(not (STUDY1_DIR / "dev-sim-1").is_dir() or not (STUDY1_DIR / "dev-arms-1").is_dir(), reason="study 1 dev output not on this machine")
+@pytest.mark.parametrize("seed", [1])
+def test_old_arms_reproduce_their_study_1_numbers(seed):
+    """Regression: adding b_light changed nothing for (b), (b-unchecked), (c) and (a) on dev seed 1. Exact except the last float digits
+    of a fitted slope, which differ between the night host's numeric library and this one (1e-14); against unmodified main on one
+    machine the output is byte-identical on seeds 1-5 (JOURNAL 2026-11-14)."""
+    stored = json.loads((STUDY1_DIR / f"dev-arms-{seed}" / "arms.json").read_text())["pairs"]
+    sim = STUDY1_DIR / f"dev-sim-{seed}"
+    for name in sorted(stored):
+        fresh = armscore.score_pair(sim / name)
+        for kind in ("degraded", "twin"):
+            for arm in ("b", "b_unchecked", "c", "a"):
+                assert same(fresh[kind]["arms"][arm], stored[name][kind]["arms"][arm]), (name, kind, arm)
+            assert {k: v for k, v in fresh[kind].items() if k != "arms"} == {k: v for k, v in stored[name][kind].items() if k != "arms"}

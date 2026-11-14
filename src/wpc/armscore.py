@@ -3,7 +3,7 @@
     python -m wpc.armscore --sim runs/dev-sim-1 --seed 1 --out runs/dev-arms-1
     python -m wpc.armscore --pool runs/night/dev-arms-*
 
-Arms (b), (b-unchecked) and (c), over a small grid of alarm parameters: dev seeds only, to choose the values the freeze amendment fixes.
+Arms (b), (b-unchecked), (c) and, for study 1b, (b-light), over a small grid of alarm parameters: dev seeds only, to choose the values the freeze amendment fixes.
 Levels go through wpc.frontend, wpc.attribute and wpc.reference; truth stays here.
 """
 import argparse
@@ -19,10 +19,10 @@ from wpc import adaptive, attribute, frontend, reference, score
 DAYS = 63
 THRESHOLDS = (0.03, 0.04, 0.05, 0.06)
 PERSISTS = (3, 5, 9)
-ARMS = {"b": True, "b_unchecked": False, "c": True}
+ARMS = {"b": True, "b_unchecked": False, "c": True, "b_light": "light"}   # reference check per arm; b_light is study 1b
 A_THRESHOLDS = (0.05, 0.10, 0.15, 0.25, 0.40)   # arm (a): fill time over its baseline
 A_ALPHAS = (0.03, 0.10)
-ALARMS = {"b": reference.alarms, "b_unchecked": reference.alarms, "c": reference.relative_alarms}
+ALARMS = {"b": reference.alarms, "b_unchecked": reference.alarms, "c": reference.relative_alarms, "b_light": reference.alarms}
 
 
 def label_map(truth: dict, runs: list[dict], labels: list[int]) -> dict:

@@ -90,3 +90,28 @@ def test_pump_vs_pump_names_the_worn_pump_and_ignores_a_shift_on_both():
     ref = reference.build(runs, labels)
     series = reference.deficits(runs, labels, ref)
     assert reference.alarms(series) and reference.relative_alarms(series) == []
+
+
+def test_light_check_reads_only_the_three_sensor_screens():
+    ok = {"q_kink": 200.0, "lift": 1.0}
+    for flags in ([], ["demand"], ["length"], ["demand", "length"]):
+        assert reference.in_reference({**ok, "checks": flags}, "light")
+    for flags in (["level"], ["unconfirmed"], ["cross"], ["demand", "cross"], ["length", "level"]):
+        assert not reference.in_reference({**ok, "checks": flags}, "light")
+    assert not reference.in_reference({"q_kink": float("nan"), "lift": 1.0, "checks": []}, "light")
+    assert not reference.in_reference({**ok, "checks": ["demand"]}, True) and reference.in_reference({**ok, "checks": ["level"]}, False)
+
+
+def test_light_reference_is_not_starved_by_demand_but_rejects_a_faulty_window():
+    runs, labels = make_runs()
+    for r, lab in zip(runs, labels):
+        if lab == 0 and r["stop_min"] <= 14 * DAY:
+            r["checks"] = ["demand"]                      # pump 0 loses its whole window to the demand band
+    assert reference.build(runs, labels, True)[0]["end_day"] > 14
+    assert reference.build(runs, labels, "light")[0]["end_day"] == 14
+    runs, labels = make_runs()
+    for r, lab in zip(runs, labels):
+        if lab == 0 and r["stop_min"] <= 8 * DAY:
+            r["q_kink"], r["checks"] = r["q_kink"] - 30.0, ["cross"]     # a sensor fault, as in test_unchecked_reference_takes_faulty_runs
+    assert reference.build(runs, labels, "light")[0]["q0"] == pytest.approx(200.0)
+    assert reference.build(runs, labels, False)[0]["q0"] < 200.0

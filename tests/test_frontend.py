@@ -116,6 +116,52 @@ def test_each_check_fires():
     assert frontend.failed_checks(good, dirty, []) == ["level"]
 
 
+def light(run: dict) -> bool:
+    from wpc import reference
+    return reference.in_reference(run, "light")
+
+
+def test_planted_sensor_faults_fail_the_light_check():
+    """Study 1b: a spike, a stuck sensor and a dropout around a run each keep it out of the light reference."""
+    res, src, runs = plant()
+    a, b = runs[3]
+    for kind in ("spike", "stuck", "dropout"):
+        r, s = res.copy(), src.copy()
+        if kind == "spike":
+            r[a + 40] += 0.3
+        elif kind == "stuck":
+            r[a - 60:b + 60] = r[a - 60]
+        else:
+            s[a - 60:b + 60] = np.nan
+        found = frontend.analyse(r, s, AREA_RES, AREA_SRC)
+        hit = next(d for d in found if abs(d["start_min"] - a) <= 3)
+        assert not light(hit), kind
+        assert light(next(d for d in found if abs(d["start_min"] - runs[6][0]) <= 3)), kind    # a run far from the fault stays in
+
+
+def test_planted_flow_cross_check_failure_fails_the_light_check():
+    good = {"start_min": 100, "stop_min": 300, "confirmed": True, "demand_before": 80.0, "demand_after": 85.0,
+            "q_reservoir": 200.0, "q_source": 150.0, "q_kink": 175.0, "lift": 1.0}
+    run = {**good, "checks": frontend.failed_checks(good, np.zeros(1000, bool), [])}
+    assert run["checks"] == ["cross"] and not light(run)
+
+
+def test_planted_demand_bursts_and_ramps_pass_the_light_check_but_not_the_full_one():
+    """A demand burst, or a demand step during a run, trips the demand band; the light check admits it."""
+    _, _, runs = plant()
+    a, b = runs[1]
+    res2, src2, runs2 = plant(burst=(a + 30, b - 30, 100.0))      # demand moves inside one run
+    found = frontend.analyse(res2, src2, AREA_RES, AREA_SRC)
+    hit = next(d for d in found if abs(d["start_min"] - runs2[1][0]) <= 5)
+    assert light(hit)
+    good = {"start_min": 100, "stop_min": 300, "confirmed": True, "demand_before": 80.0, "demand_after": 130.0,
+            "q_reservoir": 200.0, "q_source": 198.0, "q_kink": 199.0, "lift": 1.0}
+    run = {**good, "checks": frontend.failed_checks(good, np.zeros(1000, bool), [])}
+    assert run["checks"] == ["demand"] and light(run)
+    from wpc import reference
+    assert not reference.in_reference(run, True)
+
+
 def test_suspect_mask_keeps_a_normal_log():
     res, _, _ = plant()
     assert not frontend.suspect_mask(res, frontend.clean(res)).any()

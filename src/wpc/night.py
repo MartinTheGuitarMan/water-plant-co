@@ -23,8 +23,8 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Stockholm")
 WINDOW = (7, 22)   # hours, start inclusive, end exclusive
 BUDGET_S = 30 * 60
-DEV_SEEDS = frozenset(range(1, 6))
-LOCKED_SEEDS = frozenset(range(101, 116))
+DEV_SEEDS = frozenset(range(1, 6)) | frozenset(range(21, 26))          # 21-25: study 1b
+LOCKED_SEEDS = frozenset(range(101, 116)) | frozenset(range(201, 231))   # 201-230: study 1b
 # The brackets keep pgrep from matching a shell that carries this pattern on its own command line.
 SKYLINK_JOBS = "[s]cripts/nightly.sh|[a]gent_proposals.py|[a]gent_eval.py|[s]kylink-sim run"
 LOG_COLUMNS = ("date", "time", "commit", "mode", "run_id", "status", "seconds", "note")
