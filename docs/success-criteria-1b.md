@@ -1,6 +1,6 @@
 # Study 1b pre-registration: does a lighter reference check fix the starved reference?
 
-**DRAFT for the owner's approval, written 2026-11-14. Nothing in this study has been run. No code for it exists yet.** It takes
+**APPROVED 2026-11-14 by the owner ("Approve Water Plant Co", in answer to "Approve study 1b with the three default answers?"); the three open questions take their recommended defaults. Nothing in this study has been run. No code for it exists yet.** It takes
 effect only when the owner approves it in chat; the approval is then recorded in the *Amendments* section and the commit that
 merges it. Until then it may be edited. After approval, changes go only in the dated *Amendments* section, with a reason; never edit
 a threshold, pass rule or hypothesis in place. Git history is the audit trail.
@@ -217,4 +217,4 @@ bad week. Probability that b-light's false alarms are above 0.15 per pump-month:
 No push; no remote.
 
 ## Amendments
-(None. Draft not yet approved.)
+- 2026-11-14: approved by the owner. Open questions 1-3 take their recommended defaults (keep all three sensor checks; 30 seeds and the wording "Yes, with a light check"; no fourth arm with a relaxed demand band). No threshold, bar, seed or prediction changed.
