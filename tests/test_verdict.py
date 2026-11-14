@@ -141,3 +141,10 @@ def test_1b_report_names_the_verdict_and_the_predictions():
     v = verdict.decide_1b(pairs_1b({"b_light": (19, 15), "b": (11, 9), "b_unchecked": (20, 20)}))
     text = verdict.report_1b(v, fe, 30)
     assert "Yes with a light check" in text and "C5" in text and "P8" in text and "study 1's verdict (not shown) is unchanged" in text
+
+
+def test_1b_smoke_report_says_it_is_not_a_verdict():
+    fe = {"m1_precision": 1.0, "m1_recall": 1.0, "m2": {"q_kink": {"median_abs": 0.011}}, "attribution": {"m3": 0.95}}
+    v = verdict.decide_1b(pairs_1b({"b_light": (19, 15), "b": (11, 9), "b_unchecked": (20, 20)}))
+    text = verdict.report_1b(v, fe, 5, smoke=True)
+    assert "not a verdict" in text.splitlines()[0] + text.splitlines()[2] and "have not been run" in text

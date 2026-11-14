@@ -151,14 +151,21 @@ def decide_1b(pairs: list[dict]) -> dict:
             "c5_falsified_by": [n for n, on in ((1, falsified_1), (2, falsified_2)) if on], "c6": c6, "killed": killed, "m7": m7, "arms": s}
 
 
-def report_1b(v: dict, fe: dict, n_seeds: int) -> str:
+def report_1b(v: dict, fe: dict, n_seeds: int, smoke: bool = False) -> str:
     p, d = v["arms"][PRIMARY_1B], (lambda x: "-" if x["median_delay"] is None else f"{x['median_delay']:.1f} d")
     kill = "; ".join(v["killed"]) if v["killed"] else "not triggered"
-    L = ["# Study 1b verdict: does a lighter reference check fix the starved reference?", "",
-         f"TLDR: **{v['word']}**, because the pre-registered pass rule of study 1b, applied once to the {n_seeds} locked seeds with the frozen settings, "
-         f"{'passes' if v['c1_pass'] else 'fails (' + ', '.join(v['failed_parts']) + ')'} C1b; study 1's verdict (not shown) is unchanged.", "",
-         "Locked seeds 201-230, run once, settings frozen as in the 2026-11-06 amendment, primary arm b-light (light reference check). "
-         "Simulated, fictional plant; no real data.", "", "## C1b (primary arm b-light)", "", "| Part | Result | Bar | Met |", "|---|---|---|---|"]
+    if smoke:
+        head = ["# Study 1b SMOKE on dev seeds: not a verdict", "",
+                f"TLDR: **smoke only, not a verdict**: the pipeline and the verdict code ran on {n_seeds} dev seeds; the line the rule would print is \"{v['word']}\". "
+                "Dev seeds prove nothing for the study; the locked seeds 201-230 have not been run.", "",
+                "Dev seeds 21-25, settings frozen as in the 2026-11-06 amendment. Simulated, fictional plant; no real data.", ""]
+    else:
+        head = ["# Study 1b verdict: does a lighter reference check fix the starved reference?", "",
+                f"TLDR: **{v['word']}**, because the pre-registered pass rule of study 1b, applied once to the {n_seeds} locked seeds with the frozen settings, "
+                f"{'passes' if v['c1_pass'] else 'fails (' + ', '.join(v['failed_parts']) + ')'} C1b; study 1's verdict (not shown) is unchanged.", "",
+                "Locked seeds 201-230, run once, settings frozen as in the 2026-11-06 amendment, primary arm b-light (light reference check). "
+                "Simulated, fictional plant; no real data.", ""]
+    L = [*head, "## C1b (primary arm b-light)", "", "| Part | Result | Bar | Met |", "|---|---|---|---|"]
     for lab, key, bar_d, bar_t in (("D = 20 %", "d20", "90 %", "7 d"), ("D = 10 %", "d10", "70 %", "14 d")):
         L.append(f"| {lab} detection | {pct(p[key]['rate'])} ({p[key]['k']}/{p[key]['n']}, Wilson {p[key]['wilson'][0]:.2f}-{p[key]['wilson'][1]:.2f}) | >= {bar_d} | {v['c1'][key + '_detection']} |")
         L.append(f"| {lab} median delay | {d(p[key])} | <= {bar_t} | {v['c1'][key + '_delay']} |")
@@ -198,12 +205,13 @@ def main() -> None:
     ap.add_argument("--fe", type=Path, nargs="+", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--study", choices=("1", "1b"), default="1")
+    ap.add_argument("--smoke", action="store_true", help="study 1b: label the report as a dev-seed smoke, not a verdict")
     a = ap.parse_args()
     pairs = [p for path in a.arms for p in json.loads((path / "arms.json").read_text())["pairs"].values()]
-    v, write = (decide_1b, report_1b) if a.study == "1b" else (decide, report)
-    v = v(pairs)
+    v = (decide_1b if a.study == "1b" else decide)(pairs)
+    text = report_1b(v, front_end(a.fe), len(a.arms), a.smoke) if a.study == "1b" else report(v, front_end(a.fe), len(a.arms))
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(write(v, front_end(a.fe), len(a.arms)) + "\n")
+    a.out.write_text(text + "\n")
     print(v["word"])
 
 
