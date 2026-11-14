@@ -1,17 +1,91 @@
-# Work a daily pass queues for the night host. <run-id> <seed> <wpc.module> [args]   (# comments ok)
-# Study 1b smoke on dev seeds 21-25 (2026-11-14). No locked seed here: a locked seed is refused until the verdict step.
-dev-sim-21 21 wpc.sim
-dev-sim-22 22 wpc.sim
-dev-sim-23 23 wpc.sim
-dev-sim-24 24 wpc.sim
-dev-sim-25 25 wpc.sim
-dev-fe-21 21 wpc.score --sim runs/dev-sim-21
-dev-fe-22 22 wpc.score --sim runs/dev-sim-22
-dev-fe-23 23 wpc.score --sim runs/dev-sim-23
-dev-fe-24 24 wpc.score --sim runs/dev-sim-24
-dev-fe-25 25 wpc.score --sim runs/dev-sim-25
-dev-arms-21 21 wpc.armscore --sim runs/dev-sim-21
-dev-arms-22 22 wpc.armscore --sim runs/dev-sim-22
-dev-arms-23 23 wpc.armscore --sim runs/dev-sim-23
-dev-arms-24 24 wpc.armscore --sim runs/dev-sim-24
-dev-arms-25 25 wpc.armscore --sim runs/dev-sim-25
+# Study 1b locked run, seeds 201-230, one run (2026-11-14). <run-id> <seed> <wpc.module> [args]. Needs wpc.night --allow-locked.
+lock-sim-201 201 wpc.sim
+lock-sim-202 202 wpc.sim
+lock-sim-203 203 wpc.sim
+lock-sim-204 204 wpc.sim
+lock-sim-205 205 wpc.sim
+lock-sim-206 206 wpc.sim
+lock-sim-207 207 wpc.sim
+lock-sim-208 208 wpc.sim
+lock-sim-209 209 wpc.sim
+lock-sim-210 210 wpc.sim
+lock-sim-211 211 wpc.sim
+lock-sim-212 212 wpc.sim
+lock-sim-213 213 wpc.sim
+lock-sim-214 214 wpc.sim
+lock-sim-215 215 wpc.sim
+lock-sim-216 216 wpc.sim
+lock-sim-217 217 wpc.sim
+lock-sim-218 218 wpc.sim
+lock-sim-219 219 wpc.sim
+lock-sim-220 220 wpc.sim
+lock-sim-221 221 wpc.sim
+lock-sim-222 222 wpc.sim
+lock-sim-223 223 wpc.sim
+lock-sim-224 224 wpc.sim
+lock-sim-225 225 wpc.sim
+lock-sim-226 226 wpc.sim
+lock-sim-227 227 wpc.sim
+lock-sim-228 228 wpc.sim
+lock-sim-229 229 wpc.sim
+lock-sim-230 230 wpc.sim
+lock-fe-201 201 wpc.score --sim runs/lock-sim-201
+lock-fe-202 202 wpc.score --sim runs/lock-sim-202
+lock-fe-203 203 wpc.score --sim runs/lock-sim-203
+lock-fe-204 204 wpc.score --sim runs/lock-sim-204
+lock-fe-205 205 wpc.score --sim runs/lock-sim-205
+lock-fe-206 206 wpc.score --sim runs/lock-sim-206
+lock-fe-207 207 wpc.score --sim runs/lock-sim-207
+lock-fe-208 208 wpc.score --sim runs/lock-sim-208
+lock-fe-209 209 wpc.score --sim runs/lock-sim-209
+lock-fe-210 210 wpc.score --sim runs/lock-sim-210
+lock-fe-211 211 wpc.score --sim runs/lock-sim-211
+lock-fe-212 212 wpc.score --sim runs/lock-sim-212
+lock-fe-213 213 wpc.score --sim runs/lock-sim-213
+lock-fe-214 214 wpc.score --sim runs/lock-sim-214
+lock-fe-215 215 wpc.score --sim runs/lock-sim-215
+lock-fe-216 216 wpc.score --sim runs/lock-sim-216
+lock-fe-217 217 wpc.score --sim runs/lock-sim-217
+lock-fe-218 218 wpc.score --sim runs/lock-sim-218
+lock-fe-219 219 wpc.score --sim runs/lock-sim-219
+lock-fe-220 220 wpc.score --sim runs/lock-sim-220
+lock-fe-221 221 wpc.score --sim runs/lock-sim-221
+lock-fe-222 222 wpc.score --sim runs/lock-sim-222
+lock-fe-223 223 wpc.score --sim runs/lock-sim-223
+lock-fe-224 224 wpc.score --sim runs/lock-sim-224
+lock-fe-225 225 wpc.score --sim runs/lock-sim-225
+lock-fe-226 226 wpc.score --sim runs/lock-sim-226
+lock-fe-227 227 wpc.score --sim runs/lock-sim-227
+lock-fe-228 228 wpc.score --sim runs/lock-sim-228
+lock-fe-229 229 wpc.score --sim runs/lock-sim-229
+lock-fe-230 230 wpc.score --sim runs/lock-sim-230
+lock-arms-201 201 wpc.armscore --sim runs/lock-sim-201
+lock-arms-202 202 wpc.armscore --sim runs/lock-sim-202
+lock-arms-203 203 wpc.armscore --sim runs/lock-sim-203
+lock-arms-204 204 wpc.armscore --sim runs/lock-sim-204
+lock-arms-205 205 wpc.armscore --sim runs/lock-sim-205
+lock-arms-206 206 wpc.armscore --sim runs/lock-sim-206
+lock-arms-207 207 wpc.armscore --sim runs/lock-sim-207
+lock-arms-208 208 wpc.armscore --sim runs/lock-sim-208
+lock-arms-209 209 wpc.armscore --sim runs/lock-sim-209
+lock-arms-210 210 wpc.armscore --sim runs/lock-sim-210
+lock-arms-211 211 wpc.armscore --sim runs/lock-sim-211
+lock-arms-212 212 wpc.armscore --sim runs/lock-sim-212
+lock-arms-213 213 wpc.armscore --sim runs/lock-sim-213
+lock-arms-214 214 wpc.armscore --sim runs/lock-sim-214
+lock-arms-215 215 wpc.armscore --sim runs/lock-sim-215
+lock-arms-216 216 wpc.armscore --sim runs/lock-sim-216
+lock-arms-217 217 wpc.armscore --sim runs/lock-sim-217
+lock-arms-218 218 wpc.armscore --sim runs/lock-sim-218
+lock-arms-219 219 wpc.armscore --sim runs/lock-sim-219
+lock-arms-220 220 wpc.armscore --sim runs/lock-sim-220
+lock-arms-221 221 wpc.armscore --sim runs/lock-sim-221
+lock-arms-222 222 wpc.armscore --sim runs/lock-sim-222
+lock-arms-223 223 wpc.armscore --sim runs/lock-sim-223
+lock-arms-224 224 wpc.armscore --sim runs/lock-sim-224
+lock-arms-225 225 wpc.armscore --sim runs/lock-sim-225
+lock-arms-226 226 wpc.armscore --sim runs/lock-sim-226
+lock-arms-227 227 wpc.armscore --sim runs/lock-sim-227
+lock-arms-228 228 wpc.armscore --sim runs/lock-sim-228
+lock-arms-229 229 wpc.armscore --sim runs/lock-sim-229
+lock-arms-230 230 wpc.armscore --sim runs/lock-sim-230
