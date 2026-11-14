@@ -131,3 +131,14 @@ def test_skylink_pattern_does_not_match_itself():
     import re
     assert not re.search(night.SKYLINK_JOBS, f"bash -c pgrep -f '{night.SKYLINK_JOBS}'")
     assert re.search(night.SKYLINK_JOBS, "/bin/bash scripts/nightly.sh")
+
+
+def test_study_1b_seeds_dev_21_to_25_and_locked_201_to_230():
+    assert [parse_queue(f"r{s} {s} wpc.sim")[0].seed for s in (21, 25)] == [21, 25]
+    for s in (20, 26, 200, 231, 6):
+        with pytest.raises(QueueError):
+            parse_queue(f"r {s} wpc.sim")
+    for s in (201, 230):
+        with pytest.raises(QueueError, match="locked seed"):
+            parse_queue(f"r {s} wpc.sim")
+        assert parse_queue(f"r {s} wpc.sim", allow_locked=True)[0].seed == s
