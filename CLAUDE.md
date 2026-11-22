@@ -18,5 +18,5 @@ cloud, no internet). Never compute on the day host.
 - **One change at a time**, one logical change per commit, tests green before each commit.
 - **Start level-only.** Pump on/off states, current, setpoints or flow meters are later arms, each with its own amendment.
 - **The public setup is general**: machines by role, no personal paths, names or emails, no secrets (`.env` is ignored).
-- Never push; the owner does. No GitHub remote until the owner says so.
+- Never push without the owner's go. Public on GitHub (MartinTheGuitarMan/water-plant-co, MIT) since 2026-11-22: everything committed is public, so keep it generic and invented.
 - `JOURNAL.md`: one entry per step (why, result, read honestly, decision). `BACKLOG.md`: ranked ideas, five at a time.
